@@ -22,7 +22,7 @@ https://www.roblox.com/catalog/12344545199/Extra-Left-hand-moving-Blocky-white
 local SONG = Instance.new("Sound", Workspace)
 local SONGNAME = "Addict.mp3"
   if not isfile(SONGNAME) then
-writefile(SONGNAME, game:HttpGet("https://download1531.mediafire.com/x8ct80413avgZoCctCvy1B_eYFLJxPmU6B3X1wx-jEr-nSIxjXUMCQQ6y-6z_i63IFI8axwjqCXOdKIPoSSr5ncHvhxs1_Vny66ge3WJcw3j3dN6lQvJjg9FDRAWT8m70iq6D8553qKIAHH5qWBN8aevmBEy5YwioHn4PjFO9g_n0Q/4cg27a4mclj56n2/Addict+%28320K%29.mp3"))
+writefile(SONGNAME, game:HttpGet("https://drive.google.com/uc?export=download&id=1G7-Xds44e4N4WpbkWIWDXzOPL4lC-8FF"))
 end
 SONG.SoundId = getcustomasset(SONGNAME)
 SONG.Looped = true
