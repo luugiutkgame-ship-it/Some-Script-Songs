@@ -105,43 +105,38 @@ local sick = Instance.new("Sound",Torso)
 --//=================================\\
 --|| SAZERENOS' ARTIFICIAL HEARTBEAT
 --\\=================================//
-local Frame_Speed = Frame_Speed or (1 / 60)
-if type(Frame_Speed) ~= "number" or Frame_Speed <= 0 then
-	Frame_Speed = 1 / 60
-end
-
-local ArtificialHB = script:FindFirstChild("ArtificialHB") or Instance.new("BindableEvent")
+local ArtificialHB = Instance.new("BindableEvent")
 ArtificialHB.Name = "ArtificialHB"
-ArtificialHB.Parent = script
+pcall(function()
+	ArtificialHB.Parent = script
+end)
 
-local frame = Frame_Speed
+local frame = Frame_Speed or (1 / 60)
 local tf = 0
 local allowframeloss = false
 local tossremainder = false
-local lastframe = os.clock()
-
+local lastframe = tick()
 ArtificialHB:Fire()
 
-game:GetService("RunService").Heartbeat:Connect(function(s)
-	tf += s
+game:GetService("RunService").Heartbeat:Connect(function(s, p)
+	tf = tf + s
 	if tf >= frame then
-		local count = math.floor(tf / frame)
 		if allowframeloss then
 			ArtificialHB:Fire()
+			lastframe = tick()
 		else
-			for _ = 1, count do
+			local count = math.floor(tf / frame)
+			for i = 1, count do
 				ArtificialHB:Fire()
 			end
+			lastframe = tick()
 		end
-		lastframe = os.clock()
-
 		if tossremainder then
 			tf = 0
 		else
-			tf -= frame * count
+			tf = tf - frame * math.floor(tf / frame)
 		end
 	end
-end)
 --//=================================\\
 --\\=================================//
 
