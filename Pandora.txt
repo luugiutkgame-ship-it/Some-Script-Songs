@@ -93,7 +93,6 @@ local CLOCKLOOP = 0
 local SONG = getcustomasset("PAN.mp3")
 local CLOCKTARGET = nil
 local CLOCKSPEED = 1
-script.Parent = WEAPONGUI
 local CLONE = Character:Clone()
 CLONE.Parent = nil
 Character.Archivable = false
