@@ -1,6 +1,11 @@
-if not isfile("PAN.mp3") then
 writefile("PAN.mp3", game:HttpGet("https://github.com/ian49972/smth/raw/refs/heads/main/PAN.mp3"))
-end
+local sound = Instance.new("Sound")
+sound.Name = "PAN"
+sound.SoundId = getcustomasset("PAN.mp3")
+sound.Volume = 1
+sound.Looped = true
+sound.Parent = workspace
+sound:Play()
 
 --//====================================================\\--
 --||			   CREATED BY SHACKLUSTER
@@ -90,7 +95,6 @@ local ANIMATOR = Humanoid.Animator
 local ANIMATE = Character.Animate
 local UNANCHOR = true
 local CLOCKLOOP = 0
-local SONG = getcustomasset("PAN.mp3")
 local CLOCKTARGET = nil
 local CLOCKSPEED = 1
 local CLONE = Character:Clone()
