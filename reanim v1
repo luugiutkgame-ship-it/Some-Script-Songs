@@ -1,0 +1,557 @@
+-- Combined Da Feets Reanimate + BreakJoints Controller + Noclip
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local Workspace = game:GetService("Workspace")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+
+local ResetConfig = {
+	PermanentDeath = false,
+	UseServerBreakJoints = false,
+	BreakJointsDelay = 0.1,
+	DiedTimeout = 3,
+	NotifyMatches = true,
+}
+
+local NoclipConfig = {
+	EnabledByDefault = true,
+	Keybind = Enum.KeyCode.N,
+	IncludeRealCharacter = true,
+	NotifyToggle = true,
+}
+
+-- Accessory IDs used both for spawn matching and rig alignment
+local MatchAccessoryTable = {
+	{ Mesh = "4819720316", Texture = "4819722776", PartName = "Torso" },
+	{ Mesh = "3030546036", Texture = "3033903209", PartName = "Right Arm" },
+	{ Mesh = "3030546036", Texture = "3360978739", PartName = "Left Arm" },
+	{ Mesh = "3030546036", Texture = "3409604993", PartName = "Right Leg" },
+	{ Mesh = "3030546036", Texture = "3033898741", PartName = "Left Leg" },
+}
+
+StarterGui:SetCore("SendNotification", {
+	Title = "Melon's (FE) Scripts",
+	Text = "Have fun! (Press " .. NoclipConfig.Keybind.Name .. " to toggle Noclip)",
+	Icon = "rbxthumb://type=Asset&id=13446503788&w=150&h=150",
+	Duration = 16,
+})
+
+local function FindInstance(Parent, ClassName, Name)
+	for _, child in ipairs(Parent:GetChildren()) do
+		if child:IsA(ClassName) and child.Name == Name then
+			return child
+		end
+	end
+end
+
+local function WaitForClass(Parent, ClassName)
+	local inst = Parent:FindFirstChildOfClass(ClassName)
+	while not inst and Parent do
+		Parent.ChildAdded:Wait()
+		inst = Parent:FindFirstChildOfClass(ClassName)
+	end
+	return inst
+end
+
+local function WaitForClassOfName(Parent, ClassName, Name)
+	local inst = FindInstance(Parent, ClassName, Name)
+	while not inst and Parent do
+		Parent.ChildAdded:Wait()
+		inst = FindInstance(Parent, ClassName, Name)
+	end
+	return inst
+end
+
+local Fling = {}
+local Aligns = {}
+local Blacklist = {}
+local Accessories = {}
+local Attachments = {}
+
+local Sleep = CFrame.identity
+local Velocity = Vector3.new(0, 16384, 0)
+local Angular = 0
+local Linear = 0
+
+local CurrentCamera = Workspace.CurrentCamera
+local PostSimulation = RunService.PostSimulation
+
+local CharacterClone = Instance.new("Model")
+CharacterClone.Name = "DaFeetsRig"
+local BindableEvent = Instance.new("BindableEvent")
+
+-- Noclip state & saved collision cache
+local NoclipEnabled = NoclipConfig.EnabledByDefault
+local SavedCollideState = setmetatable({}, { __mode = "k" })
+
+local function applyModelNoclip(model, enabled)
+	if not model then return end
+	for _, desc in ipairs(model:GetDescendants()) do
+		if desc:IsA("BasePart") then
+			if enabled then
+				if SavedCollideState[desc] == nil then
+					SavedCollideState[desc] = desc.CanCollide
+				end
+				desc.CanCollide = false
+			else
+				local prev = SavedCollideState[desc]
+				if prev ~= nil then
+					desc.CanCollide = prev
+				end
+			end
+		end
+	end
+end
+
+local function setNoclip(state)
+	NoclipEnabled = state
+	applyModelNoclip(CharacterClone, NoclipEnabled)
+	if NoclipConfig.IncludeRealCharacter then
+		local realChar = LocalPlayer.Character
+		if realChar and realChar ~= CharacterClone then
+			applyModelNoclip(realChar, NoclipEnabled)
+		end
+	end
+
+	if NoclipConfig.NotifyToggle then
+		StarterGui:SetCore("SendNotification", {
+			Title = "Noclip",
+			Text = NoclipEnabled and "Enabled (walk through walls)" or "Disabled (collisions restored)",
+			Duration = 2.5,
+		})
+	end
+end
+
+local function Part(Name, Size)
+	local p = Instance.new("Part")
+	p.Name = Name
+	p.Size = Size
+	p.Transparency = 1
+	p.Parent = CharacterClone
+	return p
+end
+
+local function Motor6D(Name, Part0, Part1, C0, C1)
+	local m = Instance.new("Motor6D")
+	m.Name = Name
+	m.Part0 = Part0
+	m.Part1 = Part1
+	m.C0 = C0
+	m.C1 = C1
+	m.Parent = Part0
+	return m
+end
+
+local function Attachment(Name, cf, Parent)
+	local att = Instance.new("Attachment")
+	att.Name = Name
+	att.CFrame = cf
+	att.Parent = Parent
+	table.insert(Attachments, att)
+	return att
+end
+
+local LimbSize = Vector3.new(1, 2, 1)
+local TorsoSize = Vector3.new(2, 2, 1)
+
+local Head = Part("Head", Vector3.new(2, 1, 1))
+local Torso = Part("Torso", TorsoSize)
+local LeftArm = Part("Left Arm", LimbSize)
+local RightArm = Part("Right Arm", LimbSize)
+local LeftLeg = Part("Left Leg", LimbSize)
+local RightLeg = Part("Right Leg", LimbSize)
+local HumanoidRootPart = Part("HumanoidRootPart", TorsoSize)
+
+local function makeFakePart(name, c0)
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = Vector3.new(1, 2, 1)
+	p.Transparency = 1
+	p.BrickColor = BrickColor.new("Institutional White")
+	p.Parent = RightArm
+
+	local w = Instance.new("Weld")
+	w.Part0 = RightArm
+	w.Part1 = p
+	w.C0 = c0
+	w.Parent = RightArm
+	return p
+end
+
+local FakeRA = makeFakePart("FakeRA", CFrame.identity)
+local FakeRA2 = makeFakePart("FakeRA2", CFrame.identity)
+local FakeRA3 = makeFakePart("FakeRA3", CFrame.identity)
+
+local StartCharacter = LocalPlayer.Character
+local StartPart = StartCharacter and (
+	FindInstance(StartCharacter, "BasePart", "HumanoidRootPart")
+	or FindInstance(StartCharacter, "BasePart", "Head")
+	or FindInstance(StartCharacter, "BasePart", "Torso")
+	or FindInstance(StartCharacter, "BasePart", "UpperTorso")
+)
+
+if StartPart then
+	HumanoidRootPart.CFrame = StartPart.CFrame
+else
+	local SpawnLocations = {}
+	for _, desc in ipairs(Workspace:GetDescendants()) do
+		if desc:IsA("SpawnLocation") then
+			table.insert(SpawnLocations, desc)
+		end
+	end
+	if #SpawnLocations > 0 then
+		local loc = SpawnLocations[math.random(1, #SpawnLocations)]
+		HumanoidRootPart.CFrame = loc.CFrame * CFrame.new(0, loc.Size.Y / 2 + 3, 0)
+	else
+		HumanoidRootPart.CFrame = CFrame.identity
+	end
+end
+
+local face = Instance.new("Decal")
+face.Name = "face"
+face.Parent = Head
+
+local RigAccessoryTable = {
+	{ Mesh = "4819720316", Texture = "4819722776", Instance = Torso, CFrame = CFrame.Angles(0, 0, 105) },
+	{ Mesh = "3030546036", Texture = "3033903209", Instance = RightArm, CFrame = CFrame.Angles(-90, 0, -89.5) },
+	{ Mesh = "3030546036", Texture = "3360978739", Instance = LeftArm, CFrame = CFrame.Angles(-90, 0, 89.5) },
+	{ Mesh = "3030546036", Texture = "3409604993", Instance = RightLeg, CFrame = CFrame.Angles(-90, 0, -89.5) },
+	{ Mesh = "3030546036", Texture = "3033898741", Instance = LeftLeg, CFrame = CFrame.Angles(-90, 0, 89.5) },
+	{ Mesh = "9867442567", Texture = "9867451480", Instance = FakeRA, CFrame = CFrame.new(-0.25, -1.45, -0.45) * CFrame.Angles(0, 0, -0.75) },
+	{ Mesh = "9867442661", Texture = "9867451480", Instance = FakeRA2, CFrame = CFrame.new(-0.25, -3.45, -0.45) * CFrame.Angles(0.05, 0, -0.75) },
+	{ Mesh = "5548423017", Texture = "5548423938", Instance = FakeRA3, CFrame = CFrame.new(-0.30, -0.15, -0.15) * CFrame.Angles(0, -1.55, 0.60) },
+}
+
+for _, entry in ipairs(RigAccessoryTable) do
+	if type(entry.Mesh) ~= "string" then entry.Mesh = "" end
+	if type(entry.Texture) ~= "string" then entry.Texture = "" end
+end
+
+Motor6D("Right Shoulder", Torso, RightArm, CFrame.new(1, 0.5, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0), CFrame.new(-0.5, 0.5, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0))
+Motor6D("Left Shoulder", Torso, LeftArm, CFrame.new(-1, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), CFrame.new(0.5, 0.5, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0))
+Motor6D("Right Hip", Torso, RightLeg, CFrame.new(1, -1, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0), CFrame.new(0.5, 1, 0, 0, 0, 1, 0, 1, 0, -1, 0, 0))
+Motor6D("Left Hip", Torso, LeftLeg, CFrame.new(-1, -1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0), CFrame.new(-0.5, 1, 0, 0, 0, -1, 0, 1, 0, 1, 0, 0))
+Motor6D("Neck", Torso, Head, CFrame.new(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), CFrame.new(0, -0.5, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0))
+Motor6D("RootJoint", HumanoidRootPart, Torso, CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0), CFrame.new(0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 1, 0))
+
+Attachment("HairAttachment", CFrame.new(0, 0.600000024, 0), Head)
+Attachment("HatAttachment", CFrame.new(0, 0.600000024, 0), Head)
+Attachment("FaceFrontAttachment", CFrame.new(0, 0, -0.600000024), Head)
+Attachment("FaceCenterAttachment", CFrame.identity, Head)
+Attachment("NeckAttachment", CFrame.new(0, 1, 0), Torso)
+Attachment("BodyFrontAttachment", CFrame.new(0, 0, -0.5), Torso)
+Attachment("BodyBackAttachment", CFrame.new(0, 0, 0.5), Torso)
+Attachment("LeftCollarAttachment", CFrame.new(-1, 1, 0), Torso)
+Attachment("RightCollarAttachment", CFrame.new(1, 1, 0), Torso)
+Attachment("WaistFrontAttachment", CFrame.new(0, -1, -0.5), Torso)
+Attachment("WaistCenterAttachment", CFrame.new(0, -1, 0), Torso)
+Attachment("WaistBackAttachment", CFrame.new(0, -1, 0.5), Torso)
+Attachment("LeftShoulderAttachment", CFrame.new(0, 1, 0), LeftArm)
+Attachment("LeftGripAttachment", CFrame.new(0, -1, 0), LeftArm)
+Attachment("RightShoulderAttachment", CFrame.new(0, 1, 0), RightArm)
+Attachment("RightGripAttachment", CFrame.new(0, -1, 0), RightArm)
+Attachment("LeftFootAttachment", CFrame.new(0, -1, 0), LeftLeg)
+Attachment("RightFootAttachment", CFrame.new(0, -1, 0), RightLeg)
+Attachment("RootAttachment", CFrame.identity, HumanoidRootPart)
+
+local Humanoid = Instance.new("Humanoid", CharacterClone)
+Instance.new("Animator", Humanoid)
+Instance.new("LocalScript", CharacterClone).Name = "Animate"
+
+CharacterClone.PrimaryPart = Head
+CharacterClone.Parent = Workspace
+
+local function countMatchedAccessories(character)
+	local matched = 0
+	for _, acc in ipairs(character:GetChildren()) do
+		if acc:IsA("Accessory") then
+			local handle = acc:FindFirstChild("Handle")
+			local mesh = handle and (handle:IsA("MeshPart") and handle or handle:FindFirstChildOfClass("SpecialMesh"))
+			if mesh then
+				local meshId = tostring(mesh.MeshId or "")
+				local texId = tostring((handle:IsA("MeshPart") and mesh.TextureID) or mesh.TextureId or "")
+				for _, entry in ipairs(MatchAccessoryTable) do
+					if string.find(meshId, entry.Mesh, 1, true) and string.find(texId, entry.Texture, 1, true) then
+						matched += 1
+					end
+				end
+			end
+		end
+	end
+	return matched
+end
+
+local function clearJointsOnRealCharacter(character)
+	if not character then return end
+
+	if ResetConfig.BreakJointsDelay > 0 then
+		task.wait(ResetConfig.BreakJointsDelay)
+	end
+
+	pcall(function()
+		character:BreakJoints()
+	end)
+
+	for _, desc in ipairs(character:GetDescendants()) do
+		if desc:IsA("JointInstance") or desc:IsA("WeldConstraint") or desc:IsA("Motor6D") then
+			pcall(function()
+				desc:Destroy()
+			end)
+		end
+	end
+
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	if hum then
+		pcall(function()
+			hum:ChangeState(Enum.HumanoidStateType.Dead)
+		end)
+	end
+end
+
+local function DescendantAdded(inst)
+	if inst:IsA("Accessory") then
+		task.spawn(function()
+			local Handle = WaitForClassOfName(inst, "BasePart", "Handle")
+			local Att = WaitForClass(Handle, "Attachment")
+
+			local Clone = inst:Clone()
+			local CloneHandle = FindInstance(Clone, "BasePart", "Handle")
+			CloneHandle.Transparency = 1
+			CloneHandle:BreakJoints()
+
+			local AccessoryWeld = Instance.new("Weld")
+			AccessoryWeld.Name = "AccessoryWeld"
+			AccessoryWeld.Part0 = CloneHandle
+			AccessoryWeld.C0 = Att.CFrame
+
+			for _, TableAttachment in ipairs(Attachments) do
+				if TableAttachment.Name == Att.Name then
+					AccessoryWeld.Part1 = TableAttachment.Parent
+					AccessoryWeld.C1 = TableAttachment.CFrame
+				end
+			end
+
+			AccessoryWeld.Parent = CloneHandle
+			Clone.Parent = CharacterClone
+			table.insert(Accessories, Clone)
+
+			local IsAMeshPart = CloneHandle:IsA("MeshPart")
+			local Mesh = IsAMeshPart and CloneHandle or WaitForClass(CloneHandle, "SpecialMesh")
+			local IdProp = IsAMeshPart and "TextureID" or "TextureId"
+
+			for _, entry in ipairs(RigAccessoryTable) do
+				local targetPart = entry.Instance
+				if targetPart
+					and string.match(tostring(Mesh.MeshId), entry.Mesh)
+					and string.match(tostring(Mesh[IdProp]), entry.Texture)
+					and not table.find(Blacklist, targetPart)
+				then
+					table.insert(Blacklist, targetPart)
+					table.insert(Aligns, { Handle, targetPart, entry.CFrame or CFrame.identity })
+					return
+				end
+			end
+
+			table.insert(Aligns, { Handle, CloneHandle, CFrame.identity })
+		end)
+	elseif inst:IsA("JointInstance") then
+		task.spawn(function()
+			task.wait()
+			inst:Destroy()
+		end)
+	end
+end
+
+local function onCharacterAdded(character)
+	if character == CharacterClone then return end
+
+	local matched = countMatchedAccessories(character)
+	if ResetConfig.NotifyMatches then
+		StarterGui:SetCore("SendNotification", {
+			Title = "Da Feets BreakJoints",
+			Text = ("Matched %d accessory config(s) — breaking real joints"):format(matched),
+			Duration = 4,
+		})
+	end
+
+	PostSimulation:Wait()
+
+	local Backpack = LocalPlayer:FindFirstChildOfClass("Backpack")
+	if Backpack then
+		Backpack:ClearAllChildren()
+	end
+
+	table.clear(Aligns)
+	table.clear(Blacklist)
+
+	for _, acc in ipairs(Accessories) do
+		acc:Destroy()
+	end
+	table.clear(Accessories)
+
+	local CurrentCameraCFrame = CurrentCamera.CFrame
+	LocalPlayer.Character = CharacterClone
+	CurrentCamera.CameraSubject = Head
+
+	task.spawn(function()
+		CurrentCamera:GetPropertyChangedSignal("CFrame"):Wait()
+		CurrentCamera.CFrame = CurrentCameraCFrame
+	end)
+
+	local CharacterHRP = WaitForClassOfName(character, "BasePart", "HumanoidRootPart")
+
+	for _, Value in ipairs(Fling) do
+		local BasePart = nil
+		if typeof(Value) == "Instance" then
+			if Value:IsA("BasePart") then
+				BasePart = Value
+			elseif Value:IsA("Humanoid") and Value.Parent ~= character and Value.Parent:IsA("Model") then
+				BasePart = FindInstance(Value.Parent, "BasePart", "HumanoidRootPart") or Value.Parent:FindFirstChildOfClass("BasePart")
+			elseif Value:IsA("Model") and Value ~= character then
+				BasePart = FindInstance(Value, "BasePart", "HumanoidRootPart") or Value:FindFirstChildOfClass("BasePart")
+			end
+		end
+
+		if BasePart then
+			local t0 = os.clock()
+			while CharacterHRP and BasePart and (os.clock() - t0) <= 1 and BasePart.AssemblyLinearVelocity.Magnitude <= 60 do
+				CharacterHRP.AssemblyAngularVelocity = Velocity
+				CharacterHRP.AssemblyLinearVelocity = Velocity
+				CharacterHRP.CFrame = BasePart.CFrame + Vector3.new(0, -1, 0)
+				PostSimulation:Wait()
+			end
+		end
+	end
+	table.clear(Fling)
+
+	if CharacterHRP then
+		CharacterHRP.AssemblyAngularVelocity = Vector3.zero
+		CharacterHRP.AssemblyLinearVelocity = Vector3.zero
+		CharacterHRP.CFrame = CFrame.new(HumanoidRootPart.Position + Vector3.new(math.random(-32, 32), 0, math.random(-32, 32)))
+		PostSimulation:Wait()
+	end
+
+	clearJointsOnRealCharacter(character)
+
+	for _, desc in ipairs(character:GetDescendants()) do
+		DescendantAdded(desc)
+	end
+	character.DescendantAdded:Connect(DescendantAdded)
+
+	if NoclipEnabled and NoclipConfig.IncludeRealCharacter then
+		applyModelNoclip(character, true)
+	end
+end
+
+local InputBegan = UserInputService.InputBegan:Connect(function(Input, GameProcessed)
+	if GameProcessed then return end
+
+	if Input.KeyCode == NoclipConfig.Keybind then
+		setNoclip(not NoclipEnabled)
+		return
+	end
+
+	if Input.UserInputType == Enum.UserInputType.MouseButton1 or Input.UserInputType == Enum.UserInputType.Touch then
+		local Target = Mouse.Target
+		local realChar = LocalPlayer.Character
+		if Target and not Target.Anchored and not Target:IsDescendantOf(CharacterClone) and (not realChar or not Target:IsDescendantOf(realChar)) and not table.find(Fling, Target) then
+			local Parent = Target.Parent
+			if Parent and Parent:IsA("Model") and Parent ~= realChar and Parent:FindFirstChildOfClass("Humanoid") then
+				local hrp = FindInstance(Parent, "BasePart", "HumanoidRootPart") or FindInstance(Parent, "BasePart", "Torso") or FindInstance(Parent, "BasePart", "Head")
+				if hrp and not table.find(Fling, hrp) then
+					table.insert(Fling, hrp)
+					return
+				end
+			end
+			table.insert(Fling, Target)
+		end
+	end
+end)
+
+local function Align(Part0, Part1, cf)
+	if Part0.ReceiveAge == 0 and not Part0.Anchored and #Part0:GetJoints() == 0 then
+		Part0.AssemblyAngularVelocity = Vector3.new(0, Angular, 0)
+		local Part1CFrame = Part1.CFrame
+		local LinearVelocity = Part1.AssemblyLinearVelocity * Linear
+		local useLook = LinearVelocity.Magnitude < Linear
+
+		if useLook then
+			local LookVector = Part1CFrame.LookVector * Linear
+			Part0.AssemblyLinearVelocity = Vector3.new(LookVector.X, Linear, LookVector.Z)
+		else
+			Part0.AssemblyLinearVelocity = Vector3.new(LinearVelocity.X, Linear, LinearVelocity.Z)
+		end
+
+		Part0.CFrame = Part1CFrame * (useLook and Sleep or CFrame.identity) * cf
+	end
+end
+
+if StartCharacter then
+	task.spawn(onCharacterAdded, StartCharacter)
+end
+
+local Added = LocalPlayer.CharacterAdded:Connect(function(char)
+	task.spawn(onCharacterAdded, char)
+end)
+
+-- Keep collisions disabled every physics step while Noclip is active
+local NoclipStep = RunService.Stepped:Connect(function()
+	if not NoclipEnabled then return end
+	applyModelNoclip(CharacterClone, true)
+	if NoclipConfig.IncludeRealCharacter then
+		local realChar = LocalPlayer.Character
+		if realChar and realChar ~= CharacterClone then
+			applyModelNoclip(realChar, true)
+		end
+	end
+end)
+
+local Connection = PostSimulation:Connect(function()
+	local now = os.clock()
+	local Axis = 0.004 * math.cos(now * 17.5)
+
+	Sleep = CFrame.new(0, Axis, 0)
+	Angular = math.cos(now)
+	Linear = 26
+
+	for _, entry in ipairs(Aligns) do
+		Align(entry[1], entry[2], entry[3])
+	end
+
+	if sethiddenproperty then
+		pcall(sethiddenproperty, LocalPlayer, "SimulationRadius", 10000000)
+	end
+
+	StarterGui:SetCore("ResetButtonCallback", BindableEvent)
+end)
+
+local function cleanup()
+	if InputBegan then InputBegan:Disconnect() end
+	if Added then Added:Disconnect() end
+	if NoclipStep then NoclipStep:Disconnect() end
+	if Connection then Connection:Disconnect() end
+	applyModelNoclip(CharacterClone, false)
+	if CharacterClone and CharacterClone.Parent then
+		CharacterClone:Destroy()
+	end
+	if BindableEvent then
+		BindableEvent:Destroy()
+	end
+	StarterGui:SetCore("ResetButtonCallback", true)
+end
+
+BindableEvent.Event:Connect(cleanup)
+
+CharacterClone:GetPropertyChangedSignal("Parent"):Connect(function()
+	if not CharacterClone.Parent then
+		cleanup()
+	end
+end)
