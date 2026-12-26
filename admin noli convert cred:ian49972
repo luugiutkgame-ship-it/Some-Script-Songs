@@ -157,8 +157,6 @@ local function setupCharacter()
 	Player.Character = adminModel
 	CurrentChar:Destroy()
 
-	Camera.CameraSubject = Character.Humanoid
-
 	local character = Workspace.non
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
