@@ -1,3 +1,18 @@
+    -- Lil fixed by gObl00x (User: random_hacke6) --
+          -- Credits to the Creator --
+
+------------------------------------------
+--Dual Ultima--
+----------------------------------------------------------------
+--This edit is by CKbackup (Sugarie Saffron)--------------------
+--Credits to whoever the hell made the original Solaris---------
+
+-- gObl00x Notification
+game:GetService("StarterGui"):SetCore("SendNotification", { 
+	Title = "gOb fixed-scripts";
+	Text = "LOL Time to Exploit!";
+	Icon = "rbxthumb://type=Asset&id=126389658690593&w=150&h=150"})
+Duration = 15;
 
 Player=game:GetService("Players").LocalPlayer
 Character=Workspace.non
@@ -120,43 +135,53 @@ LW.Parent=ch.Torso
                 return fp
         end
         
---//=================================\\
---|| SAZERENOS' ARTIFICIAL HEARTBEAT
---\\=================================//
-
-local ArtificialHB = Instance.new("BindableEvent")
-ArtificialHB.Name = "ArtificialHB"
-pcall(function()
-	ArtificialHB.Parent = script
+ArtificialHB = Instance.new("BindableEvent", script)
+ArtificialHB.Name = "Heartbeat"
+script:WaitForChild("Heartbeat")
+frame = 0.015
+tf = 0
+allowframeloss = false
+tossremainder = false
+lastframe = tick()
+script.Heartbeat:Fire()
+game:GetService("RunService").Heartbeat:connect(function(s, p)
+  tf = tf + s
+  if tf >= frame then
+    if allowframeloss then
+      script.Heartbeat:Fire()
+      lastframe = tick()
+    else
+      for i = 1, math.floor(tf / frame) do
+        script.Heartbeat:Fire()
+      end
+      lastframe = tick()
+    end
+    if tossremainder then
+      tf = 0
+    else
+      tf = tf - frame * math.floor(tf / frame)
+    end
+  end
 end)
+function swait(num)
+  if num == 0 or num == nil then
+    ArtificialHB.Event:wait(0)
+  else
+    for i = 0, num do
+      ArtificialHB.Event:wait(0)
+    end
+  end
+end
 
-local frame = Frame_Speed or (1 / 60)
-local tf = 0
-local allowframeloss = false
-local tossremainder = false
-local lastframe = tick()
-ArtificialHB:Fire()
-
-game:GetService("RunService").Heartbeat:Connect(function(s, p)
-	tf = tf + s
-	if tf >= frame then
-		if allowframeloss then
-			ArtificialHB:Fire()
-			lastframe = tick()
-		else
-			local count = math.floor(tf / frame)
-			for i = 1, count do
-				ArtificialHB:Fire()
-			end
-			lastframe = tick()
-		end
-		if tossremainder then
-			tf = 0
-		else
-			tf = tf - frame * math.floor(tf / frame)
-		end
-	end
-end)
+--        function swait(num)
+--    if num==0 or num==nil then
+--    game:service'RunService'.Heartbeat:wait(0)
+--    else
+--    for i=0,num do
+--    game:service'RunService'.Heartbeat:wait(0)
+--    end
+--    end
+--    end
         
         function mesh(Mesh,part,meshtype,meshid,offset,scale)
                 local mesh=it(Mesh)
@@ -356,101 +381,115 @@ end
 function rayCast(Pos, Dir, Max, Ignore)  -- Origin Position , Direction, MaxDistance , IgnoreDescendants
 return game:service("Workspace"):FindPartOnRay(Ray.new(Pos, Dir.unit * (Max or 999.999)), Ignore) 
 end 
-local Bullet = Global.RealChar:FindFirstChild("Bullet")
-local funnyfunction
-local funnyattacking = "yes"
-
-if Bullet then
-	if Bullet:FindFirstChild("AntiRotate") then
-		Bullet:FindFirstChild("AntiRotate"):Destroy()
-	end
-	Global.PartDisconnected = true
-	local Mouse = game:GetService("Players").LocalPlayer:GetMouse()
-	local RootTo = game:GetService("Players").LocalPlayer.Character.HumanoidRootPart
-	if Hat then
-		RootTo = Hat.Handle
-	end
-	local Pos = Instance.new("BodyPosition")
-	Pos.MaxForce = Vector3.new(1,1,1)*math.huge
-	Pos.P = 25000
-	Pos.D = 125
-	Pos.Name = "Movement"
-	Pos.Position = Bullet.Position
-	Pos.Parent = Bullet
-	local Flinger = Instance.new("BodyAngularVelocity")
-	Flinger.MaxTorque = Vector3.new(1,1,1)*math.huge
-	Flinger.P = math.huge
-	Flinger.AngularVelocity = Vector3.new(5000,5000,5000)
-	Flinger.Name = "Flinger"
-	Flinger.Parent = Bullet
-	table.insert(Events, game:GetService("RunService").PostSimulation:Connect(function()
-		if funnyattacking == "yes" then
-			Pos.Position = RootTo.Position
-		end
-	end))
-	funnyfunction = function(target)
-		local part = target:FindFirstChild("Head")
-		funnyattacking = "no"
-		for i = 1,15 do
-			Pos.Position = part.Position
-			wait(0.03)
-		end
-		funnyattacking = "yes"
-	end
-end
 
 Damagefunc=function(Part,hit,minim,maxim,knockback,Type,Property,Delay,KnockbackType,decreaseblock)
-        if hit.Parent==nil then
-                return
-        end
-        local h=hit.Parent:FindFirstChildOfClass("Humanoid")
-        for _,v in pairs(hit.Parent:GetDescendants()) do
-        if v:IsA("Humanoid") then
-        h=v
-        end
-        end
-        if hit.Parent.Parent:FindFirstChild("Head")~=nil then
-        h=hit.Parent.Parent:FindFirstChildOfClass("Humanoid")
-        end
-        if hit.Parent:IsA("Accoutrement") then
-        hit=hit.Parent.Parent:findFirstChild("Head")
-        end
-        if h~=nil and hit.Parent.Name~=Character.Name and hit.Parent:FindFirstChild("Head")~=nil then
-		if Bullet then funnyfunction(hit.Parent) end
-        --[[                if game.Players:GetPlayerFromCharacter(hit.Parent)~=nil then
-                        return
-                end]]
---                        hs(hit,1.2) 
-                        local c=Instance.new("ObjectValue")
-                        c.Name="creator"
-                        c.Value=game:service("Players").LocalPlayer
-                        c.Parent=h
-                        game:GetService("Debris"):AddItem(c,.5)
-                local Damage=0
---                h:TakeDamage(Damage)
-                local  blocked=false
-                local  block=hit.Parent:findFirstChild("Block")
-                if block~=nil then
-                print(block.className)
-                if block.className=="NumberValue" then
-                if block.Value>0 then
-                blocked=true
-                if decreaseblock==nil then
-                block.Value=block.Value-1
-                end
-                end
-                end
-                if block.className=="IntValue" then
-                if block.Value>0 then
-                blocked=true
-                if decreaseblock~=nil then
-                block.Value=block.Value-1
-                end
-                end
-                end
-                end
-		end
+print("ok")
 end
+coroutine.resume(coroutine.create(function()
+h.Parent:BreakJoints()
+coroutine.resume(coroutine.create(function()
+local naeeym2 = Instance.new("BillboardGui",h.Parent)
+naeeym2.Size = UDim2.new(0,100,0,40)
+naeeym2.StudsOffset = Vector3.new(0,3,0)
+naeeym2.Adornee = h.Parent.Head
+naeeym2.Name = "TalkingBillBoard"
+local tecks2 = Instance.new("TextLabel",naeeym2)
+tecks2.BackgroundTransparency = 1
+tecks2.BorderSizePixel = 0
+tecks2.Text = "GIT SKITTL'D!11!"
+tecks2.Font = "Fantasy"
+tecks2.FontSize = "Size36"
+tecks2.TextStrokeTransparency = 0
+tecks2.TextColor3 = Color3.new(0,0,0)
+tecks2.TextStrokeColor3 = Color3.new(.6,0,1)
+tecks2.Size = UDim2.new(1,0,0.5,0)
+coroutine.resume(coroutine.create(function()
+while true do
+for i = 0,256,16 do
+tecks2.TextStrokeColor3 = Color3.new(1,i/256,0)
+swait()
+end
+for i = 0,256,16 do
+tecks2.TextStrokeColor3 = Color3.new(1-i/256,1,0)
+swait()
+end
+for i = 0,256,16 do
+tecks2.TextStrokeColor3 = Color3.new(0,1,i/256)
+swait()
+end
+for i = 0,256,16 do
+tecks2.TextStrokeColor3 = Color3.new(0,1-i/256,1)
+swait()
+end
+for i = 0,256,16 do
+tecks2.TextStrokeColor3 = Color3.new(i/256,0,1)
+swait()
+end
+for i = 0,256,16 do
+tecks2.TextStrokeColor3 = Color3.new(1,0,1-i/256)
+swait()
+end
+end
+end))
+swait(50)
+for i = 0,1,.05 do
+swait()
+tecks2.Position = tecks2.Position - UDim2.new(0,0,.005,0)
+tecks2.TextStrokeTransparency = i
+tecks2.TextTransparency = i
+end
+naeeym2:Destroy()
+end))
+local st = (CFrame.new(h.Parent.Head.CFrame * Vector3.new(0,-1.5,0))).p
+for oa = 1, 5 do
+local effp = Instance.new("Part",workspace)
+effp.CanCollide = false
+effp.BottomSurface = 0
+effp.TopSurface = 0
+effp.Size = Vector3.new(1,1,1)
+effp.Anchored = true
+effp.CFrame = (h.Parent.Head.CFrame * CFrame.new(0,-1.5,0)) * CFrame.fromEulerAnglesXYZ(math.rad(math.random(0,359)),math.rad(math.random(0,359)),math.rad(math.random(0,359)))
+effp.Material = "Neon"
+effp.BrickColor = BrickColor.new("White")
+local efm = Instance.new("SpecialMesh",effp)
+efm.MeshType = "Sphere"
+coroutine.resume(coroutine.create(function()
+for a = 0,1,.05 do
+efm.Scale = Vector3.new(2-a*2,100*a,2-a*2)
+effp.Transparency = a
+swait()
+end
+effp:Destroy()
+end))
+end
+for i, v in pairs(h.Parent:GetChildren()) do
+if v:IsA("BasePart") then
+v.Anchored = false
+end
+end
+for a, v in pairs(h.Parent:GetChildren()) do
+if v:IsA("BasePart") then
+local bodpos = Instance.new("BodyPosition",v)
+bodpos.Position = v.Position + Vector3.new(math.random(-5,5),math.random(-5,5),math.random(-5,5))
+v.BrickColor = BrickColor.new("White")
+v.Material = "Neon"
+end
+end
+for d = 0,1,.05 do
+for i, v in pairs(h.Parent:GetChildren()) do
+if v:IsA("BasePart") then
+v.Transparency = d
+swait()
+end
+end
+end
+for i, v in pairs(h.Parent:GetChildren()) do
+if v:IsA("BasePart") then
+v:Destroy()
+end
+end
+end))
+
 
 function ShowDamage(Dude, Text, Time, Color)
 coroutine.resume(coroutine.create(function()
@@ -966,24 +1005,6 @@ Part=part(Enum.FormFactor.Custom,m2,Enum.Material.Neon,0,0,"White","Part",Vector
 Partweld=weld(m2,handle2,Part,CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1),CFrame.new(0.300365448, 1.44133759, 0.00253105164, 0.965925753, 0.258819014, -6.3814916e-008, -0.258819014, 0.965925753, -2.38161064e-007, -1.38366803e-013, 2.4656245e-007, 1))
 mesh("CylinderMesh",Part,"","",Vector3.new(0, 0, 0),Vector3.new(0.579999983, 1, 1))
 
-local Hat = Character:FindFirstChild("BladeMasterAccessory")
-local Hat2 = Character:FindFirstChild("ShadowBladeMasterAccessory")
-if Hat then
-	Global.AlignPart(Hat.Handle, handle, Vector3.new(1.6, 1.5, 0), Vector3.new(0, 0, 135))
-	for i,v in pairs(m:GetDescendants()) do
-		if v:IsA("BasePart") then
-			v.Transparency = 1
-		end
-	end
-end
-if Hat2 then
-	Global.AlignPart(Hat2.Handle, handle2, Vector3.new(1.6, 1.5, 0), Vector3.new(0, 0, 135))
-	for i,v in pairs(m2:GetDescendants()) do
-		if v:IsA("BasePart") then
-			v.Transparency = 1
-		end
-	end
-end
 local att1 = Instance.new("Attachment",Hitbox)
 att1.Position = Vector3.new(-Hitbox.Size.X/2,Hitbox.Size.Y/2,0)
 local att2 = Instance.new("Attachment",Hitbox)
@@ -1018,64 +1039,10 @@ Lite.Shadows = true
 musid = "rbxassetid://413641131"
 local mus = Instance.new("Sound",Character)
 mus.Name = "mus"
-mus.SoundId = getsynasset("GelatekHub/Scripts/DualUltima.mp3")
+mus.SoundId = musid
 mus.Looped = true
-mus.Volume = 1
+mus.Volume = 4
 mus:Play()
-local colrr = Color3.new()
-local maincol = Color3.new()
-local TextLabel
-do
-	local CurrentCamera = workspace.CurrentCamera
-
-	local ScreenShakeSettings = {
-		CameraMinFOV = 75,
-		CameraMaxFOV = 105,
-		CameraMaxVolume = 1200
-	}
-
-
-	table.insert(Events, game:GetService("RunService").RenderStepped:connect(function()
-		local CurrentLoudness = mus.PlaybackLoudness
-		local FOV = ScreenShakeSettings.CameraMinFOV + (ScreenShakeSettings.CameraMaxFOV - ScreenShakeSettings.CameraMinFOV) * (CurrentLoudness / ScreenShakeSettings.CameraMaxVolume)
-		if FOV > 0 and FOV < 130 then
-			CurrentCamera.FieldOfView = FOV
-		end
-	end))
-	
-	local showup = Instance.new("BillboardGui"); do
-		showup.Size = UDim2.new(3, 0, 1, 0)
-		showup.ExtentsOffset = Vector3.new(-3, 3, 0)
-		showup.Parent = Head
-	end;
-	TextLabel = Instance.new("TextLabel"); do
-		TextLabel.BackgroundTransparency = 1
-		TextLabel.Text = "Duelo Ultima"
-		TextLabel.Size = UDim2.new(3,0,1,0)
-		TextLabel.TextColor3 = Color3.fromRGB(255,255,255)
-		TextLabel.TextScaled = true
-		TextLabel.Parent = showup
-	end;
-	task.spawn(function()
-		while task.wait(0.004) do
-			if Global.Stopped == true then
-				break
-			end
-			TextLabel.TextColor3 = colrr
-			if (math.random(1,5) == 1) then
-			TextLabel.Text = "Duel0 UlTim4"
-			elseif (math.random(1,5) == 2) then
-			TextLabel.Text = "Du31o Ult1m@"
-			elseif (math.random(1,5) == 3) then
-			TextLabel.Text = "Du31o Ult1m@"
-			elseif (math.random(1,5) == 4) then
-			TextLabel.Text = "6u3lo U1tInna"
-			elseif (math.random(1,5) == 5) then
-			TextLabel.Text = "Duelo Ultima"
-			end
-		end
-	end)
-end
 
 function BreakEffect(brickcolor,cframe,x1,y1,z1)
 local prt=part("Custom",effs,"Neon",0,0,"White","Effect",vt(0.5,0.5,0.5))
@@ -1119,19 +1086,50 @@ neons[i].Color = col
 end
 end
 
+colrr = Color3.new()
+maincol = Color3.new()
 coroutine.resume(coroutine.create(function()
-local Eventussy2
-Eventussy2 = game:GetService("RunService").Stepped:Connect(function()
-if Global.Stopped == true then Eventussy2:Disconnect() end
-local Hue = tick() % 2/2
-colrr = Color3.fromHSV(Hue, 1, 1)
+while true do
+for i = 0,256,16 do
+colrr = Color3.new(1,i/256,0)
 updateCol2(colrr)
 maincol = Part.Color
-
-end)
+swait()
+end
+for i = 0,256,16 do
+colrr = Color3.new(1-i/256,1,0)
+updateCol2(colrr)
+maincol = Part.Color
+swait()
+end
+for i = 0,256,16 do
+colrr = Color3.new(0,1,i/256)
+updateCol2(colrr)
+maincol = Part.Color
+swait()
+end
+for i = 0,256,16 do
+colrr = Color3.new(0,1-i/256,1)
+updateCol2(colrr)
+maincol = Part.Color
+swait()
+end
+for i = 0,256,16 do
+colrr = Color3.new(i/256,0,1)
+updateCol2(colrr)
+maincol = Part.Color
+swait()
+end
+for i = 0,256,16 do
+colrr = Color3.new(1,0,1-i/256)
+updateCol2(colrr)
+maincol = Part.Color
+swait()
+end
+end
 end))
 
-local function attackone()
+function attackone()
         attack=true
 		tr1.Enabled = true
         local con=Hitbox.Touched:connect(function(hit) Damagefunc(Hitbox,hit,30,50,math.random(10,20),"Normal",RootPart,.2,1) end) 
@@ -1143,7 +1141,7 @@ LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-50),math.rad(-5))*ang
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(120),math.rad(-10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 handleweld.C0=clerp(handleweld.C0,cf(0,-0,.4)*angles(math.rad(70),math.rad(-10),math.rad(0)),.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-70)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
 handle2weld.C0=clerp(handle2weld.C0,CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1),.3)
         end
         so("http://www.roblox.com/asset/?id=154965962",Hitbox,1,1) 
@@ -1177,7 +1175,7 @@ LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-120),math.rad(5))*ang
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(50),math.rad(10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 handleweld.C0=clerp(handleweld.C0,cf(0,-0,0)*angles(math.rad(-60),math.rad(-10),math.rad(0)),.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
 handle2weld.C0=clerp(handle2weld.C0,CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1),.3)
         end
         attack=false
@@ -1189,7 +1187,7 @@ handle2weld.C0=clerp(handle2weld.C0,CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 
         end)
 end
 
-local function attacktwo()
+function attacktwo()
         attack=true
         local con=Hitbox.Touched:connect(function(hit) Damagefunc(Hitbox,hit,30,50,math.random(10,20),"Normal",RootPart,.2,1) end) 
         for i=0,1,0.1 do
@@ -1200,7 +1198,7 @@ LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-130),math.rad(5))*ang
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(50),math.rad(10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 handleweld.C0=clerp(handleweld.C0,cf(0,-0,0)*angles(math.rad(-30),math.rad(-10),math.rad(0)),.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(70)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
         end
         so("http://www.roblox.com/asset/?id=154965962",Hitbox,1,.9) 
         so("http://www.roblox.com/asset/?id=231917758",Hitbox,1,.9) 
@@ -1233,7 +1231,7 @@ LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-50),math.rad(-5))*ang
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(130),math.rad(-10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 handleweld.C0=clerp(handleweld.C0,cf(0,-0,0)*angles(math.rad(-50),math.rad(10),math.rad(0)),.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-70)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
         end
         attack=false
         con:disconnect()
@@ -1243,7 +1241,7 @@ Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
         end)
 end
 
-local function attack2one()
+function attack2one()
         attack=true
 		tr2.Enabled = true
         local con=Hitbox2.Touched:connect(function(hit) Damagefunc(Hitbox2,hit,30,50,math.random(10,20),"Normal",RootPart,.2,1) end) 
@@ -1255,7 +1253,7 @@ LW.C0 = clerp(LW.C0,CFrame.new(-1.35310566, 0.284592211, 0.109513491, 0.17840547
 handle2weld.C0 = clerp(handle2weld.C0,CFrame.new(-0.511685491, -0.327819645, -0.209367245, 0.754512787, -0.544126034, 0.366929621, 0.564744711, 0.823128462, 0.0593538433, -0.334326208, 0.162438288, 0.92835319),0.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-130),math.rad(5))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(50),math.rad(10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
 end
         so("http://www.roblox.com/asset/?id=154965962",Hitbox2,1,1) 
         so("http://www.roblox.com/asset/?id=231917758",Hitbox2,1,1) 
@@ -1288,7 +1286,7 @@ RW.C0 = clerp(RW.C0,CFrame.new(1.40839434, 0.633969903, 0.140334338, 0.766044557
 LW.C0 = clerp(LW.C0,CFrame.new(-1.31502986, 0.279656291, -0.555327773, 0.691364348, -0.713763416, 0.11205925, 0.35895291, 0.204722002, -0.910627127, 0.627031207, 0.669799149, 0.397744954),0.3)
 handle2weld.C0 = clerp(handle2weld.C0,CFrame.new(-0.425278902, -0.679693937, -0.729468644, 0.728087127, -0.518560231, 0.448312759, -0.252376348, 0.405284405, 0.878664255, -0.637334585, -0.752887487, 0.164210081),0.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-70)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
         end
         attack=false
         con:disconnect()
@@ -1299,14 +1297,14 @@ Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
         end)
 end
 
-local function Stab()
+function Stab()
 attack=true
 		tr1.Enabled = true
 		tr2.Enabled = true
 for i=0,1,0.05 do
 swait()
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(-50),math.rad(0),math.rad(0)),.1)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.2,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.1)
 LW.C0=clerp(LW.C0,cf(-1.2,0.5,0)*angles(math.rad(0),math.rad(0),math.rad(-90)),.1)
 LH.C0=clerp(LH.C0,cf(-1,-.9,0)*angles(math.rad(-50),math.rad(-60),math.rad(0))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
@@ -1352,7 +1350,7 @@ swait()
 --scfr = blcf
 --end
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(20),math.rad(0),math.rad(0)),.4)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(0)),.4)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(0)),.4)
 RW.C0=clerp(RW.C0,cf(1.2,0.5,0)*angles(math.rad(20),math.rad(100),math.rad(90)),.3)
 LW.C0=clerp(LW.C0,cf(-1.2,0.5,0)*angles(math.rad(20),math.rad(-100),math.rad(-90)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-.9,0)*angles(math.rad(0),math.rad(-60),math.rad(0))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
@@ -1374,7 +1372,7 @@ pcall(function()
         end)
 end
 
-local function Spin()
+function Spin()
 attack=true
 		tr1.Enabled = true
 		tr2.Enabled = true
@@ -1438,7 +1436,7 @@ pcall(function()
         end)
 end
 
-local function ContAttack()
+function ContAttack()
         attack=true
 		tr1.Enabled = true
 		tr2.Enabled = true
@@ -1474,7 +1472,7 @@ LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-50),math.rad(-5))*ang
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(120),math.rad(-10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 handleweld.C0=clerp(handleweld.C0,cf(0,-0,.4)*angles(math.rad(70),math.rad(-10),math.rad(0)),.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-70)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
         end
         so("http://www.roblox.com/asset/?id=154965962",Hitbox,1,1) 
         so("http://www.roblox.com/asset/?id=231917758",Hitbox,1,1) 
@@ -1497,7 +1495,7 @@ LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-120),math.rad(5))*ang
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(50),math.rad(10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 handleweld.C0=clerp(handleweld.C0,cf(0,-0,0)*angles(math.rad(-60),math.rad(-10),math.rad(0)),.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(90)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
         end
         for i=0,1,0.2 do
                 swait()
@@ -1507,7 +1505,7 @@ LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-130),math.rad(5))*ang
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(50),math.rad(10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 handleweld.C0=clerp(handleweld.C0,cf(0,-0,0)*angles(math.rad(-30),math.rad(-10),math.rad(0)),.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(70)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
         end
         so("http://www.roblox.com/asset/?id=154965962",Hitbox,1,.9) 
         so("http://www.roblox.com/asset/?id=231917758",Hitbox,1,.9) 
@@ -1519,7 +1517,7 @@ LW.C0 = clerp(LW.C0,CFrame.new(-1.35310566, 0.284592211, 0.109513491, 0.17840547
 handle2weld.C0 = clerp(handle2weld.C0,CFrame.new(-0.511685491, -0.327819645, -0.209367245, 0.754512787, -0.544126034, 0.366929621, 0.564744711, 0.823128462, 0.0593538433, -0.334326208, 0.162438288, 0.92835319),0.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-130),math.rad(5))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 RH.C0=clerp(RH.C0,cf(1,-1,0)*angles(math.rad(0),math.rad(50),math.rad(10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(-50)),.3)
 end
         so("http://www.roblox.com/asset/?id=154965962",Hitbox2,1,1) 
         so("http://www.roblox.com/asset/?id=231917758",Hitbox2,1,1) 
@@ -1542,7 +1540,7 @@ RW.C0 = clerp(RW.C0,CFrame.new(1.40839434, 0.633969903, 0.140334338, 0.766044557
 LW.C0 = clerp(LW.C0,CFrame.new(-1.31502986, 0.279656291, -0.555327773, 0.691364348, -0.713763416, 0.11205925, 0.35895291, 0.204722002, -0.910627127, 0.627031207, 0.669799149, 0.397744954),0.3)
 handle2weld.C0 = clerp(handle2weld.C0,CFrame.new(-0.425278902, -0.679693937, -0.729468644, 0.728087127, -0.518560231, 0.448312759, -0.252376348, 0.405284405, 0.878664255, -0.637334585, -0.752887487, 0.164210081),0.3)
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-70)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
         end
         end
         attack=false
@@ -1558,7 +1556,7 @@ Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(50)),.3)
 end
 
 
-local function Sheathe()
+function Sheathe()
 attack = true
 so("http://www.roblox.com/asset/?id=273797222",Hitbox,1,.9) 
 CurrentMode = "Sheathed"
@@ -1567,7 +1565,7 @@ swait()
 handleweld.Part0 = Torso
 handle2weld.Part0 = Torso
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-10),math.rad(0),math.rad(-20)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-10),math.rad(0),math.rad(-20)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(190),math.rad(0),math.rad(0)),.3)
 LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*euler(math.rad(-190),math.rad(0),math.rad(-0)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-60),math.rad(-5))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
@@ -1578,7 +1576,7 @@ end
 attack = false
 end
 
-local function Unsheathe()
+function Unsheathe()
 attack = true
 CurrentMode = "Unsheathed"
 so("http://www.roblox.com/asset/?id=239169404",Hitbox,1,.9) 
@@ -1587,7 +1585,7 @@ swait()
 handleweld.Part0 = RightArm
 handle2weld.Part0 = LeftArm
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-70)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(0),math.rad(0),math.rad(60)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(0),math.rad(0),math.rad(60)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(200),math.rad(0),math.rad(0)),.3)
 LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*euler(math.rad(-200),math.rad(0),math.rad(0)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-60),math.rad(-5))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
@@ -1601,7 +1599,7 @@ end
 
 local Sit = false
 
-table.insert(Events, mouse.Button1Down:connect(function()
+mouse.Button1Down:connect(function()
         if attack==false then
                 if attacktype==1 and CurrentMode == "Unsheathed" then
                         attack=true
@@ -1613,10 +1611,10 @@ table.insert(Events, mouse.Button1Down:connect(function()
                         attack2one()
                 end
         end
-end))
+end)
 
 
-table.insert(Events, mouse.KeyDown:connect(function(k)
+mouse.KeyDown:connect(function(k)
         k=k:lower()
 				if k=='m' then
 				if Character:FindFirstChild("mus")~=nil then
@@ -1674,20 +1672,16 @@ table.insert(Events, mouse.KeyDown:connect(function(k)
                 end
 
         end
-end))
+end)
+
 
 local sine = 0
 local change = 1
 local val = 0
-Humanoid.WalkSpeed = 64
-local Eventussy
-Eventussy = game:GetService("RunService").Stepped:Connect(function()
-	if Global.Stopped == true then
-		ATTACK = true
-		Equipped = true
-		Eventussy:Disconnect()
-	end
+
+while true do
 swait()
+Humanoid.WalkSpeed = 60
 sine = sine + change
 local torvel=(RootPart.Velocity*Vector3.new(1,0,1)).magnitude 
 local velderp=RootPart.Velocity.y
@@ -1706,7 +1700,7 @@ if RootPart.Velocity.y > 1 and hitfloor==nil then
 Anim="Jump"
 if attack==false and Sit == false and CurrentMode == "Unsheathed" then
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-10),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-10),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(50),math.rad(0),math.rad(30)),.3)
 LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*euler(math.rad(-40),math.rad(5),math.rad(-10))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-.5,-1)*angles(math.rad(-20),math.rad(-90),math.rad(0))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
@@ -1715,7 +1709,7 @@ handle2weld.C0=clerp(handle2weld.C0,CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 
 end
 if attack==false and Sit == false and CurrentMode == "Sheathed" then
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(-10),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-20),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-20),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(0),math.rad(0),math.rad(30)),.3)
 LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*euler(math.rad(0),math.rad(0),math.rad(-30)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,-.2)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.3)
@@ -1727,7 +1721,7 @@ elseif RootPart.Velocity.y < -1 and hitfloor==nil then
 Anim="Fall"
 if attack==false and Sit == false and CurrentMode == "Unsheathed" then
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(-5),math.rad(0),math.rad(20)),.3)
 LW.C0=clerp(LW.C0,CFrame.new(-1.40685952, 0.347550094, -0.023207128, 0.965925872, 0.224143773, -0.129409492, -0.258818924, 0.836516261, -0.482963085, 0, 0.500000119, 0.866025388),.3)
 LH.C0=clerp(LH.C0,cf(-1,-.5,-1)*angles(math.rad(-20),math.rad(-90),math.rad(0))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
@@ -1736,7 +1730,7 @@ handle2weld.C0=clerp(handle2weld.C0,CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 
 end
 if attack==false and Sit == false and CurrentMode == "Sheathed" then
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(20),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(0),math.rad(0),math.rad(50)),.3)
 LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*euler(math.rad(0),math.rad(0),math.rad(-50)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-.5,-.5)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.3)
@@ -1748,7 +1742,7 @@ elseif torvel<1 and hitfloor~=nil then
 Anim="Idle"
 if attack==false and Sit == false and CurrentMode == "Unsheathed" then
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(-40)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(40)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(40)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(40),math.rad(0),math.rad(20)),.3)
 LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*euler(math.rad(-10),math.rad(20),math.rad(-10)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-60),math.rad(-5))*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
@@ -1758,7 +1752,7 @@ handle2weld.C0=clerp(handle2weld.C0,CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 
 end
 if attack==false and Sit == false and CurrentMode == "Sheathed" then
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(0),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-0),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(0),math.rad(0),math.rad(5)),.3)
 LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*euler(math.rad(0),math.rad(0),math.rad(-5)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.3)
@@ -1768,7 +1762,7 @@ handle2weld.C0=clerp(handle2weld.C0,cf(-3,3,0.5)*angles(math.rad(90),math.rad(-1
 end
 if attack==false and Sit == true and CurrentMode == "Sheathed" then
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,-2)*angles(math.rad(-10),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(-10),math.rad(0),math.rad(5)),.3)
 LW.C0=clerp(LW.C0,cf(-1.3,0.5,0)*euler(math.rad(90),math.rad(0),math.rad(30)),.3)
 LH.C0=clerp(LH.C0,cf(-1,.7,-.5)*angles(math.rad(0),math.rad(-90),math.rad(-10))*angles(math.rad(-3),math.rad(0),math.rad(0)),.3)
@@ -1781,7 +1775,7 @@ Anim="Walk"
 if attack==false and Sit == false and CurrentMode == "Unsheathed" then
 change=2
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(20),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-10),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-10),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(-5),math.rad(0),math.rad(20)),.3)
 LW.C0=clerp(LW.C0,CFrame.new(-1.40685952, 0.347550094, -0.023207128, 0.965925872, 0.224143773, -0.129409492, -0.258818924, 0.836516261, -0.482963085, 0, 0.500000119, 0.866025388),.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-3),math.rad(0),math.rad(0)),.3)
@@ -1791,7 +1785,7 @@ handle2weld.C0=clerp(handle2weld.C0,CFrame.new(0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 
 end
 if attack==false and Sit == false and CurrentMode == "Sheathed" then
 RootJoint.C0=clerp(RootJoint.C0,RootCF*cf(0,0,0)*angles(math.rad(10),math.rad(0),math.rad(0)),.3)
-Neck.C0=clerp(Neck.C0,necko*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
+Torso.Neck.C0=clerp(Torso.Neck.C0,necko*angles(math.rad(-5),math.rad(0),math.rad(0)),.3)
 RW.C0=clerp(RW.C0,cf(1.5,0.5,0)*euler(math.rad(45*math.cos(sine/10)),math.rad(0),math.rad(5)),.3)
 LW.C0=clerp(LW.C0,cf(-1.5,0.5,0)*euler(math.rad(-45*math.cos(sine/10)),math.rad(0),math.rad(-5)),.3)
 LH.C0=clerp(LH.C0,cf(-1,-1,0)*angles(math.rad(0),math.rad(-90),math.rad(0))*angles(math.rad(-2),math.rad(0),math.rad(0)),.3)
@@ -1842,4 +1836,4 @@ end
 end
 end
 end
-end)
+end
