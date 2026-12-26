@@ -1106,7 +1106,7 @@ Empyrean = Start({
 
 		-- Free Rig
 		{ MeshId = "4819720316", Name = "Torso", AlternativeName = "UpperTorso", Offset = CFrame.Angles(math.rad(180), 0, math.rad(-15)), TextureId = "4819722776" },
-		{ MeshId = "3030546036", Name = "Left Arm", AlternativeName = "LeftLowerArm", Offset = CFrame.Angles(-1.57, 0, 1.57), TextureId = "3360974849" },
+		{ MeshId = "3030546036", Name = "Left Arm", AlternativeName = "LeftLowerArm", Offset = CFrame.Angles(-1.57, 0, 1.57), TextureId = "3860099469" },
 		{ MeshId = "3030546036", Name = "Right Arm", AlternativeName = "RightLowerArm", Offset = CFrame.Angles(-1.57, 0, -1.57), TextureId = "3360978739" },
 		{ MeshId = "3030546036", Name = "Left Leg", AlternativeName = "LeftLowerLeg", Offset = CFrame.Angles(math.rad(-90), 0, math.rad(-90)), TextureId = "3033898741" },
 		{ MeshId = "3030546036", Name = "Right Leg", AlternativeName = "RightLowerLeg", Offset = CFrame.Angles(math.rad(-90), 0, math.rad(90)), TextureId = "3409604993" },
