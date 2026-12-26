@@ -150,16 +150,16 @@ local function setupCharacter()
 
 	local Player = LocalPlayer
 	local CurrentCF = Player.Character.HumanoidRootPart.CFrame
-	local CurrentChar = Workspace.non
+	local CurrentChar = Player.Character
 	adminModel.Parent = workspace
 	adminModel.Name = CurrentChar.Name
 	adminModel.HumanoidRootPart.CFrame = CurrentCF
 	Player.Character = adminModel
 	CurrentChar:Destroy()
 
-	Camera.CameraSubject = adminModel.Humanoid
+	Camera.CameraSubject = Character.Humanoid
 
-	local character = adminModel
+	local character = Workspace.non
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		local animator = humanoid:FindFirstChildOfClass("Animator")
