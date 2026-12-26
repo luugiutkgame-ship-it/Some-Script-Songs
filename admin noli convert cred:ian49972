@@ -661,4 +661,4 @@ local function onCharacterAdded(character)
 end
 
 LocalPlayer.CharacterAdded:Connect(onCharacterAdded)
-if LocalPlayer.Character then onCharacterAdded(LocalPlayer.Character) end
+if Workspace.non then onCharacterAdded(Workspace.non) end
