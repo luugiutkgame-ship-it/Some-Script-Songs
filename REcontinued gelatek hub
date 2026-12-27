@@ -165,7 +165,7 @@ do -- [[ Scripts ]] --
 		loadstring(game:HttpGet("https://raw.githubusercontent.com/Gelatekussy/GelatekHub/main/src/scripts/DualUltima.lua"))()
 	end)
 	HatScripts:MakeButton("The Hotline", function()
-		loadstring(game:HttpGet("https://raw.githubusercontent.com/Gelatekussy/GelatekHub/main/src/scripts/TheHotline.lua"))()
+		loadstring(game:HttpGet("https://raw.githubusercontent.com/luugiutkgame-ship-it/Some-Script-Songs/refs/heads/main/TheHotline.lua.txt"))()
 	end)
 	HatScripts:MakeButton("Attack Rifle", function()
 		loadstring(game:HttpGet("https://raw.githubusercontent.com/Gelatekussy/GelatekHub/main/src/scripts/AttackRifle.lua"))()
