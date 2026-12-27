@@ -1182,9 +1182,6 @@ module.RAroblox(game:GetService("Players").LocalPlayer.Name)
 
 GlobalFunctions = {}
 
-local hatsnipern = gp(gp(cnnnnn, "Starslayer Railgun", "Accessory"), "Handle", "BasePart")
-local hatsniper = gp(gp(gp(cnnnnn, "Starslayer Railgun", "Accessory"), "Handle", "BasePart"), "att1_Handle", "Attachment")
-print(hatsniper)
 local Player = game:GetService("Players").LocalPlayer
 local USERNAME = Player.Name
 local repStorage= game:GetService("ReplicatedStorage")
