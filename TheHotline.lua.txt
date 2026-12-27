@@ -1,810 +1,1176 @@
 Global = Global or {}
-
-function Reanimate()
-local OptionsAccessories = nil
-local OptionsRigTransparency = nil
-local OptionsRigR15 = nil
-local OptionsRigSetHumanoidDescription = nil
-local OptionsRigSetCharacter = nil
-local OptionsTeleportXandZoffset = nil
-local OptionsTeleportYoffset = nil
-local OptionsDisableScripts = nil
-local OptionsDisableScreenGUIs = nil
-local OptionsFlingEnabled = nil
-local OptionsFlingToolFling = nil
-local OptionsFlingTimeout = nil
-local OptionsFlingVelocity = nil
-local OptionsFlingHighlightTargets = nil
-
-local BindableEvent = nil
-local Boolean = false
-local Humanoid = nil
-local Rig = nil
-local RigHumanoid = nil
-local RigHumanoidRootPart = nil
-local Success = false
-local Time = nil
-local DeltaTime = nil
-local LastTime = nil
-
-local Attachments = { }
-local BaseParts = { }
-local Blacklist = { }
-local Enableds = { }
-local Highlights = { }
-local RBXScriptConnections = { }
-local RigAccessories = { }
-local Tables = { }
-local Targets = { }
-
-local CFrame = CFrame
-local CFrameAngles = CFrame.Angles
-local CFrameidentity = CFrame.identity
-local CFramenew = CFrame.new
-
-local Enum = Enum
-local HumanoidStateType = Enum.HumanoidStateType
-local Physics = HumanoidStateType.Physics
-local Running = HumanoidStateType.Running
-local Track = Enum.CameraType.Track
-local UserInputType = Enum.UserInputType
-local MouseButton1 = UserInputType.MouseButton1
-local Touch = UserInputType.Touch
-
-local game = game
-local Clone = game.Clone
-local Destroy = game.Destroy
-local FindFirstAncestorOfClass = game.FindFirstAncestorOfClass
-local FindFirstChildOfClass = game.FindFirstChildOfClass
-local GetPropertyChangedSignal = game.GetPropertyChangedSignal
-local GetChildren = game.GetChildren
-local GetDescendants = game.GetDescendants
-local IsA = game.IsA
-local Players = FindFirstChildOfClass(game, "Players")
-local CreateHumanoidModelFromUserId = Players.CreateHumanoidModelFromUserId
-local LocalPlayer = Players.LocalPlayer
-local Mouse = LocalPlayer:GetMouse()
-local RunService = FindFirstChildOfClass(game, "RunService")
-local PostSimulation = RunService.PostSimulation
-local PreRender = RunService.PreRender
-local PreSimulation = RunService.PreSimulation
-local Connect = PostSimulation.Connect
-local function Disconnect(Connection)
-	if Connection then
-		Connection:Disconnect()
+do
+	local Accessories = {}
+	local Aligns = {}
+	local Attachments = {}
+	local BindableEvent = nil
+	local Blacklist = {}
+	local CFrame = CFrame
+	local CFrameidentity = CFrame.identity
+	local CFramelookAt = CFrame.lookAt
+	local CFramenew = CFrame.new
+	local Character = nil
+	local CurrentCamera = nil
+	local Enum = Enum
+	local Custom = Enum.CameraType.Custom
+	local Health = Enum.CoreGuiType.Health
+	local HumanoidRigType = Enum.HumanoidRigType
+	local Dead = Enum.HumanoidStateType.Dead
+	local LockCenter = Enum.MouseBehavior.LockCenter
+	local MouseButton1 = Enum.UserInputType.MouseButton1
+	local Exceptions = {}
+	local game = game
+	local Clone = game.Clone
+	local Close = game.Close
+	local Connect = Close.Connect
+	local Disconnect = Connect(Close, function() end).Disconnect
+	local Wait = Close.Wait
+	local Destroy = game.Destroy
+	local FindFirstAncestorOfClass = game.FindFirstAncestorOfClass
+	local FindFirstAncestorWhichIsA = game.FindFirstAncestorWhichIsA
+	local FindFirstChild = game.FindFirstChild
+	local FindFirstChildOfClass = game.FindFirstChildOfClass
+	local Players = FindFirstChildOfClass(game, "Players")
+	local CreateHumanoidModelFromDescription = Players.CreateHumanoidModelFromDescription
+	local LocalPlayer = Players.LocalPlayer
+	local CharacterAdded = LocalPlayer.CharacterAdded
+	local Mouse = LocalPlayer:GetMouse()
+	local Kill = LocalPlayer.Kill
+	local RunService = FindFirstChildOfClass(game, "RunService")
+	local PostSimulation = RunService.PostSimulation
+	local PreRender = RunService.PreRender
+	local PreSimulation = RunService.PreSimulation
+	local StarterGui = FindFirstChildOfClass(game, "StarterGui")
+	local GetCoreGuiEnabled = StarterGui.GetCoreGuiEnabled
+	local SetCore = StarterGui.SetCore
+	local SetCoreGuiEnabled = StarterGui.SetCoreGuiEnabled
+	local Workspace = FindFirstChildOfClass(game, "Workspace")
+	local FallenPartsDestroyHeight = Workspace.FallenPartsDestroyHeight
+	local HatDropY = FallenPartsDestroyHeight - 0.7
+	local FindFirstChildWhichIsA = game.FindFirstChildWhichIsA
+	local UserInputService = FindFirstChildOfClass(game, "UserInputService")
+	local InputBegan = UserInputService.InputBegan
+	local IsMouseButtonPressed = UserInputService.IsMouseButtonPressed
+	local GetChildren = game.GetChildren
+	local GetDescendants = game.GetDescendants
+	local GetPropertyChangedSignal = game.GetPropertyChangedSignal
+	local CurrentCameraChanged = GetPropertyChangedSignal(Workspace, "CurrentCamera")
+	local MouseBehaviorChanged = GetPropertyChangedSignal(UserInputService, "MouseBehavior")
+	local IsA = game.IsA
+	local IsDescendantOf = game.IsDescendantOf
+	local Highlights = {}
+	local Instancenew = Instance.new
+	local Animation = Instancenew("Animation")
+	local HumanoidDescription = Instancenew("HumanoidDescription")
+	local HumanoidModel = CreateHumanoidModelFromDescription(Players, HumanoidDescription, HumanoidRigType.R6)
+	local R15HumanoidModel = CreateHumanoidModelFromDescription(Players, HumanoidDescription, HumanoidRigType.R15)
+	local SetAccessories = HumanoidDescription.SetAccessories
+	local ModelBreakJoints = HumanoidModel.BreakJoints
+	local Head = HumanoidModel.Head
+	local GetJoints = Head.GetJoints
+	local IsGrounded = Head.IsGrounded
+	local Humanoid = HumanoidModel.Humanoid
+	local ApplyDescription = Humanoid.ApplyDescription
+	local ChangeState = Humanoid.ChangeState
+	local EquipTool = Humanoid.EquipTool
+	local GetAppliedDescription = Humanoid.GetAppliedDescription
+	local GetPlayingAnimationTracks = Humanoid.GetPlayingAnimationTracks
+	local LoadAnimation = Humanoid.LoadAnimation
+	local Move = Humanoid.Move
+	local UnequipTools = Humanoid.UnequipTools
+	local ScaleTo = HumanoidModel.ScaleTo
+	local IsFirst = false
+	local IsHealthEnabled = nil
+	local IsLockCenter = false
+	local IsRegistered = false
+	local IsRunning = false
+	local LastTime = nil
+	local math = math
+	local mathsin = math.sin
+	local mathclamp = math.clamp or function(val, min, max)
+		if val < min then return min elseif val > max then return max else return val end
 	end
-end
-local Wait = PostSimulation.Wait
-local StarterGui = FindFirstChildOfClass(game, "StarterGui")
-local SetCore = StarterGui.SetCore
-local UserInputService = FindFirstChildOfClass(game, "UserInputService")
-local IsMouseButtonPressed = UserInputService.IsMouseButtonPressed
-local Workspace = FindFirstChildOfClass(game, "Workspace")
-local CurrentCamera = Workspace.CurrentCamera
+	local mathrandom = math.random
+	local nan = 0 / 0
+	local next = next
 
-local Instancenew = Instance.new
-local Humanoid = Instancenew("Humanoid")
-local ApplyDescription = Humanoid.ApplyDescription
-local ChangeState = Humanoid.ChangeState
-local GetAppliedDescription = Humanoid.GetAppliedDescription
-local Move = Humanoid.Move
-Destroy(Humanoid)
+	-- Configuration variables
+	local OptionsAccessories = nil
+	local OptionsApplyDescription = nil
+	local OptionsBreakJointsDelay = nil
+	local OptionsClickFling = nil
+	local OptionsDisableCharacterCollisions = nil
+	local OptionsDisableHealthBar = nil
+	local OptionsDisableRigCollisions = nil
+	local OptionsDefaultFlingOptions = nil
+	local OptionsHatDrop = nil
+	local OptionsHideCharacter = nil
+	local OptionsParentCharacter = nil
+	local OptionsPermanentDeath = nil
+	local OptionsRefit = nil
+	local OptionsRigTransparency = nil
+	local OptionsSetCameraSubject = nil
+	local OptionsSetCameraType = nil
+	local OptionsSetCharacter = nil
+	local OptionsSetCollisionGroup = nil
+	local OptionsSimulationRadius = nil
+	local OptionsTeleportRadius = nil
 
-local math = math
-local mathabs = math.abs
-local mathrandom = math.random
-local mathsin = math.sin
+	-- Anti-cheat, AJU R15, and anti-void configuration variables
+	local OptionsAntiCheat = nil
+	local OptionsAJUR15 = nil
+	local OptionsAntiVoid = nil
 
-local BrickColor = BrickColor
-local BrickColornew = BrickColor.new
+	local osclock = os.clock
+	local PreRenderConnection = nil
+	local RBXScriptConnections = {}
+	local Refitting = false
+	local replicatesignal = replicatesignal
+	local Rig = nil
+	local RigHumanoid = nil
+	local RigHumanoidRootPart = nil
+	local sethiddenproperty = sethiddenproperty or function() end
+	local setscriptable = setscriptable
+	local stringfind = string.find
+	local table = table
+	local tableclear = table.clear
+	local tablefind = table.find
+	local tableinsert = table.insert
+	local tableremove = table.remove
 
-local osclock = os.clock
+	local Targets = {}
 
-local pairs = pairs
-local pcall = pcall
+	local task = task
+	local taskdefer = task.defer
+	local taskspawn = task.spawn
+	local taskwait = task.wait
+	local Time = nil
 
-local script = script
+	local Vector3 = Vector3
+	local Vector3new = Vector3.new
+	local FlingVelocity = Vector3new(16384, 16384, 16384)
+	local HatDropLinearVelocity = Vector3new(0, 27, 0)
+	local Vector3one = Vector3.one
+	local Vector3xzAxis = Vector3new(1, 0, 1)
+	local Vector3zero = Vector3.zero
+	local AntiSleep = Vector3zero
 
-local string = string
-local stringfind = string.find
+	Animation.AnimationId = "rbxassetid://180436148"
 
-local table = table
-local tableclear = table.clear
-local tablefind = table.find
-local tableinsert = table.insert
+	Humanoid = nil
 
-local task = task
-local taskspawn = task.spawn
-local taskwait = task.wait
+	Destroy(HumanoidDescription)
+	HumanoidDescription = nil
 
-local sethiddenproperty = sethiddenproperty or function() end
-
-local type = type
-local typeof = typeof
-
-local Vector3 = Vector3
-local Vector3new = Vector3.new
-local Vector3zero = Vector3.zero
-
-local CameraCFrame = CFrameidentity
-
-
---====================================================
--- Utilities
---====================================================
-
-local function BreakJoints(Parent)
-	for _, Instance in pairs(GetDescendants(Parent)) do
-		if IsA(Instance, "JointInstance") or IsA(Instance, "Constraint") then
-			Destroy(Instance)
+	local FindFirstChildOfClassAndName = function(Parent, ClassName, Name)
+		for Index, Child in next, GetChildren(Parent) do
+			if IsA(Child, ClassName) and Child.Name == Name then
+				return Child
+			end
 		end
 	end
-end
 
-local function HasJoint(Part0)
-	if not Part0 then
-		return false
-	end
-
-	for _, Instance in pairs(GetDescendants(Part0)) do
-		if IsA(Instance, "JointInstance") or IsA(Instance, "Constraint") then
-			return true
+	-- Resolve the respawn point CFrame (custom CFrame, SpawnLocation in Workspace, or fallback)
+	local function GetRespawnPointCFrame()
+		if OptionsAntiVoid and typeof(OptionsAntiVoid.RespawnPointCFrame) == "CFrame" then
+			return OptionsAntiVoid.RespawnPointCFrame
 		end
-	end
 
-	return false
-end
-
-local function IsValidPart(Part)
-	return Part
-	and Part.Parent
-	and Part:IsDescendantOf(Workspace)
-end
-
---====================================================
--- Camera
---====================================================
-
-local function CameraSubject()
-	CurrentCamera.CameraSubject = RigHumanoid
-	Wait(PreRender)
-	CurrentCamera.CFrame = CameraCFrame
-end
-
-local function CameraType()
-	if CurrentCamera.CameraType ~= Track then
-		CurrentCamera.CameraType = Track
-	end
-end
-
-local function Camera()
-	local Camera = Workspace.CurrentCamera
-
-	if Camera then
-		CameraCFrame = Camera.CFrame
-		CurrentCamera = Camera
-
-		CameraSubject()
-		CameraType()
-
-		tableinsert(RBXScriptConnections, Connect(GetPropertyChangedSignal(Camera, "CameraSubject"), CameraSubject))
-		tableinsert(RBXScriptConnections, Connect(GetPropertyChangedSignal(Camera, "CameraType"), CameraType))
-	end
-end
-
-local function FindFirstChildOfClassAndName(Parent, ClassName, Name)
-	for Index, Instance in pairs(GetChildren(Parent)) do
-		if IsA(Instance, ClassName) and Instance.Name == Name then
-			return Instance
+		local SpawnLocation = FindFirstChildWhichIsA(Workspace, "SpawnLocation")
+		if SpawnLocation and IsA(SpawnLocation, "BasePart") then
+			return SpawnLocation.CFrame * CFramenew(0, (SpawnLocation.Size.Y * 0.5) + 3, 0)
 		end
-	end
-end
 
-local function WaitForChildOfClassAndName(Parent, ...)
-	local Instance = FindFirstChildOfClassAndName(Parent, ...)
-
-	while not Instance and typeof(Parent) == "Instance" do
-		Instance = FindFirstChildOfClassAndName(Parent, ...)
-		Wait(Parent.ChildAdded)
+		return (OptionsAntiVoid and OptionsAntiVoid.FallbackCFrame) or CFramenew(0, 50, 0)
 	end
 
-	return Instance
-end
+	-- Limb mapping table for AJU R15 compatibility
+	local AJULimbMappings = {
+		Torso = {"Torso", "UpperTorso", "LowerTorso"},
+		["Right Arm"] = {"Right Arm", "RightUpperArm", "RightLowerArm", "RightHand"},
+		["Left Arm"] = {"Left Arm", "LeftUpperArm", "LeftLowerArm", "LeftHand"},
+		["Right Leg"] = {"Right Leg", "RightUpperLeg", "RightLowerLeg", "RightFoot"},
+		["Left Leg"] = {"Left Leg", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot"},
+		Head = {"Head"}
+	}
 
-local function Invisible(Instance)
-	if IsA(Instance, "BasePart") or IsA(Instance, "Decal") then
-		Instance.Transparency = OptionsRigTransparency
-	elseif IsA(Instance, "ForceField") or IsA(Instance, "Explosion") then
-		Instance.Visible = false
-	elseif IsA(Instance, "ParticleEmitter") or IsA(Instance, "Fire") or IsA(Instance, "Sparkles") then
-		Instance.Enabled = false
-	end
-end
+	local GetHandleFromTable = function(Table)
+		for Index, Child in GetChildren(Character) do
+			if IsA(Child, "Accoutrement") then
+				local Handle = FindFirstChildOfClassAndName(Child, "BasePart", "Handle")
 
-local function DescendantAdded(Instance)
-	if IsA(Instance, "Attachment") then
-		local Handle = Instance.Parent
+				if Handle then
+					local MeshId = nil
+					local TextureId = nil
 
-		if IsA(Handle, "BasePart") then
-			local AttachmentsAttachment = Attachments[Instance.Name]
+					if IsA(Handle, "MeshPart") then
+						MeshId = Handle.MeshId
+						TextureId = Handle.TextureID
+					else
+						local SpecialMesh = FindFirstChildOfClass(Handle, "SpecialMesh")
 
-			if AttachmentsAttachment then
-				local MeshId = ""
-				local TextureId = ""
+						if SpecialMesh then
+							MeshId = SpecialMesh.MeshId
+							TextureId = SpecialMesh.TextureID
+						end
+					end
 
-				if IsA(Handle, "MeshPart") then
-					MeshId = Handle.MeshId
-					TextureId = Handle.TextureID
-				else
-					local SpecialMesh = FindFirstChildOfClass(Handle, "SpecialMesh")
-
-					if SpecialMesh then
-						MeshId = SpecialMesh.MeshId
-						TextureId = SpecialMesh.TextureId
+					if MeshId then
+						if stringfind(MeshId, Table.MeshId) and stringfind(TextureId, Table.TextureId) then
+							return Handle
+						end
 					end
 				end
+			end
+		end
+	end
 
-				for Index, Table in pairs(OptionsAccessories) do
-					if stringfind(MeshId, Table.MeshId or "") and stringfind(TextureId, Table.TextureId or "") then
-						local Instance = FindFirstChildOfClassAndName(Rig, "BasePart", Table.Name)
+	local NewIndex = function(self, Index, Value)
+		self[Index] = Value
+	end
 
-						local AlternativeName = Table.AlternativeName
-						local AlternativeInstance = false
+	-- Disable suspicious anti-cheat scripts
+	local function ProcessAntiCheatScript(Instance)
+		if OptionsAntiCheat and OptionsAntiCheat.DisableACScripts then
+			if Instance ~= script and (IsA(Instance, "LocalScript") or IsA(Instance, "Script")) then
+				pcall(function()
+					Instance.Disabled = true
+				end)
+			end
+		end
+	end
 
-						if not Instance and AlternativeName then
-							Instance = FindFirstChildOfClassAndName(Rig, "BasePart", AlternativeName)
-							AlternativeInstance = true
+	local DescendantAdded = function(Descendant)
+		ProcessAntiCheatScript(Descendant)
+
+		if IsA(Descendant, "Accoutrement") and OptionsHatDrop then
+			if not pcall(NewIndex, Descendant, "BackendAccoutrementState", 0) then
+				if sethiddenproperty then
+					pcall(sethiddenproperty, Descendant, "BackendAccoutrementState", 0)
+				elseif setscriptable then
+					pcall(function()
+						setscriptable(Descendant, "BackendAccoutrementState", true)
+						Descendant.BackendAccoutrementState = 0
+					end)
+				end
+			end
+		elseif IsA(Descendant, "Attachment") then
+			local Attachment = Attachments[Descendant.Name]
+
+			if Attachment then
+				local Parent = Descendant.Parent
+
+				if IsA(Parent, "BasePart") then
+					-- Prevent hat dropping: disable collisions and enable Massless at initialization
+					Parent.CanCollide = false
+					pcall(function() Parent.Massless = true end)
+
+					local MeshId = nil
+					local TextureId = nil
+
+					if IsA(Parent, "MeshPart") then
+						MeshId = Parent.MeshId
+						TextureId = Parent.TextureID
+					else
+						local SpecialMesh = FindFirstChildOfClass(Parent, "SpecialMesh")
+
+						if SpecialMesh then
+							MeshId = SpecialMesh.MeshId
+							TextureId = SpecialMesh.TextureId
 						end
+					end
 
-						if Instance and not tablefind(Blacklist, Instance) then
-							if Table.Blacklist then
-								tableinsert(Blacklist, Instance)
+
+					if MeshId then
+						for Index, Table in next, Accessories do
+							if Table.MeshId == MeshId and Table.TextureId == TextureId then
+								local Handle = Table.Handle
+
+								tableinsert(Aligns, {
+									LastPosition = Handle.Position,
+									Offset = CFrameidentity,
+									Part0 = Parent,
+									Part1 = Handle
+								})
+
+								return
 							end
-							BreakJoints(Handle)
-							tableinsert(Tables, { Part0 = Handle, Part1 = Instance, CFrame = AlternativeInstance and Table.AllowAlternativeCFrame and Table.AlternativeCFrame or Table.CoordinateFrame, LastPosition = Instance.Position })
-							return
+						end
+
+						for Index, Table in next, OptionsAccessories do
+							if stringfind(MeshId, Table.MeshId) and stringfind(TextureId, Table.TextureId) then
+								local Instance = nil
+								local TableName = Table.Name
+								local TableNames = Table.Names
+								local AlternativeName = Table.AlternativeName
+
+								if TableName then
+									Instance = FindFirstChildOfClassAndName(Rig, "BasePart", TableName)
+									if not Instance and AlternativeName then
+										Instance = FindFirstChildOfClassAndName(Rig, "BasePart", AlternativeName)
+									end
+								elseif TableNames then
+									for Index, TName in next, TableNames do
+										local Child = FindFirstChildOfClassAndName(Rig, "BasePart", TName)
+
+										if not ( TableNames[Index + 1] and Blacklist[Child] ) then
+											Instance = Child
+											break
+										end
+									end
+								end
+
+								-- AJU R15 limb matching fallback when R6 limbs are missing
+								if not Instance and OptionsAJUR15 and TableName then
+									local AJUGroup = AJULimbMappings[TableName]
+									if AJUGroup then
+										for _, AJULimbName in ipairs(AJUGroup) do
+											local Found = FindFirstChildOfClassAndName(Rig, "BasePart", AJULimbName)
+											if Found and not Blacklist[Found] then
+												Instance = Found
+												break
+											end
+										end
+									end
+								end
+
+								if Instance then
+									local Blacklisted = Blacklist[Instance]
+
+									if not ( Blacklisted and Blacklisted.MeshId == MeshId and Blacklisted.TextureId == TextureId ) then
+										tableinsert(Aligns, {
+											LastPosition = Instance.Position,
+											Offset = Table.Offset or Table.CoordinateFrame or CFrameidentity,
+											Part0 = Parent,
+											Part1 = Instance
+										})
+
+										Blacklist[Instance] = { MeshId = MeshId, TextureId = TextureId }
+
+										return
+									end
+								end
+							end
+						end
+
+						local Accoutrement = FindFirstAncestorWhichIsA(Parent, "Accoutrement")
+
+						if Accoutrement and IsA(Accoutrement, "Accoutrement") then
+							local AccoutrementClone = Clone(Accoutrement)
+
+							local HandleClone = FindFirstChildOfClassAndName(AccoutrementClone, "BasePart", "Handle")
+							if HandleClone then
+								HandleClone.Transparency = OptionsRigTransparency
+
+								for Index, Descendant in next, GetDescendants(HandleClone) do
+									if IsA(Descendant, "JointInstance") then
+										Destroy(Descendant)
+									end
+								end
+
+								local AccessoryWeld = Instancenew("Weld")
+								AccessoryWeld.C0 = Descendant.CFrame
+								AccessoryWeld.C1 = Attachment.CFrame
+								AccessoryWeld.Name = "AccessoryWeld"
+								AccessoryWeld.Part0 = HandleClone
+								AccessoryWeld.Part1 = Attachment.Parent
+								AccessoryWeld.Parent = HandleClone
+
+								AccoutrementClone.Parent = Rig
+
+								tableinsert(Accessories, {
+									Handle = HandleClone,
+									MeshId = MeshId,
+									TextureId = TextureId
+								})
+								tableinsert(Aligns, {
+									LastPosition = HandleClone.Position,
+									Offset = CFrameidentity,
+									Part0 = Parent,
+									Part1 = HandleClone
+								})
+							end
 						end
 					end
 				end
-				for Index, Table in pairs(RigAccessories) do
-					local TableHandle = Table.Handle
-
-					if typeof(TableHandle) == "Instance" and Table.MeshId == MeshId and Table.TextureId == TextureId then
-						BreakJoints(Handle)
-						tableinsert(Tables, { Part0 = Handle, Part1 = TableHandle, LastPosition = TableHandle.Position })
-						return
-					end
-				end
-
-				local Accessory = Handle.Parent
-
-				if IsA(Accessory, "Accessory") then
-					local AccessoryClone = Instancenew("Accessory")
-					AccessoryClone.Name = Accessory.Name
-
-					local HandleClone = Clone(Handle)
-					Invisible(HandleClone)
-					BreakJoints(HandleClone)
-					HandleClone.Parent = AccessoryClone
-
-					local Weld = Instancenew("Weld")
-					Weld.Name = "AccessoryWeld"
-					Weld.C0 = Instance.CFrame
-					Weld.C1 = AttachmentsAttachment.CFrame
-					Weld.Part0 = HandleClone
-					Weld.Part1 = AttachmentsAttachment.Parent
-					Weld.Parent = HandleClone
-
-					tableinsert(RigAccessories, { Handle = HandleClone, MeshId = MeshId, TextureId = TextureId })
-					tableinsert(Tables, { Part0 = Handle, Part1 = HandleClone, LastPosition = HandleClone.Position })
-
-					AccessoryClone.Parent = Rig
-				end
 			end
 		end
-	elseif IsA(Instance, "BasePart") then
-		Instance.CanQuery = false
-		tableinsert(BaseParts, Instance)
 	end
-end
 
---====================================================
--- Character and accessory handling
---====================================================
+	local SetCameraSubject = function()
+		if CurrentCamera and RigHumanoid and RigHumanoidRootPart then
+			local CameraCFrame = CurrentCamera.CFrame
+			local Position = RigHumanoidRootPart.CFrame.Position
 
-local function ApplyDescriptionRig()
-	local Description = GetAppliedDescription(Humanoid)
-	Description.HatAccessory = ""
-	Description.BackAccessory = ""
-	Description.FaceAccessory = ""
-	Description.HairAccessory = ""
-	Description.NeckAccessory = ""
-	Description.FrontAccessory = ""
-	Description.WaistAccessory = ""
-	Description.ShouldersAccessory = ""
-	ApplyDescription(RigHumanoid, Description)
-
-	for Index, Instance in pairs(GetDescendants(Rig)) do
-		Invisible(Instance)
+			CurrentCamera.CameraSubject = RigHumanoid
+			Wait(PreRender)
+			CurrentCamera.CFrame = CameraCFrame + RigHumanoidRootPart.CFrame.Position - Position
+		end
 	end
-end
 
-local function SetCharacter()
-	taskwait()
-	LocalPlayer.Character = Rig
-end
-local Tools = {}
-local function CharacterAdded()
-	local Character = LocalPlayer.Character
+	local OnCameraSubjectChanged = function()
+		if CurrentCamera and CurrentCamera.CameraSubject ~= RigHumanoid then
+			taskdefer(SetCameraSubject)
+		end
+	end
 
-	if Character and Character ~= Rig then
-		if OptionsFlingToolFling then
-			for Index, Backpack in pairs(GetChildren(LocalPlayer)) do
-				if IsA(Backpack, "Backpack") then
-					for Index, Instance in pairs(GetChildren(Backpack)) do
-						if IsA(Instance, "Tool") then
-							Tools[Instance] = FindFirstChildOfClassAndName(Instance, "BasePart", "Handle")	
-							Instance.Parent = Character
-						end
-					end
-				end
+	local OnCameraTypeChanged = function()
+		if CurrentCamera and CurrentCamera.CameraType ~= Custom then
+			CurrentCamera.CameraType = Custom
+		end
+	end
+
+	local OnCurrentCameraChanged = function()
+		local Camera = Workspace.CurrentCamera
+
+		if Camera and OptionsSetCameraSubject then
+			CurrentCamera = Workspace.CurrentCamera
+
+			taskspawn(SetCameraSubject)
+
+			OnCameraSubjectChanged()
+			tableinsert(RBXScriptConnections, Connect(GetPropertyChangedSignal(CurrentCamera, "CameraSubject"), OnCameraSubjectChanged))
+
+			if OptionsSetCameraType then
+				OnCameraTypeChanged()
+				tableinsert(RBXScriptConnections, Connect(GetPropertyChangedSignal(CurrentCamera, "CameraType"), OnCameraTypeChanged))
 			end
 		end
-		
-		if OptionsRigSetCharacter then
-			taskspawn(SetCharacter)
+	end
+
+	local SetCharacter = function()
+		LocalPlayer.Character = Rig
+	end
+
+	local SetSimulationRadius = function()
+		pcall(function()
+			if sethiddenproperty then
+				sethiddenproperty(LocalPlayer, "SimulationRadius", OptionsSimulationRadius or math.huge)
+			else
+				LocalPlayer.SimulationRadius = OptionsSimulationRadius or math.huge
+			end
+		end)
+	end
+
+	local WaitForChildOfClass = function(Parent, ClassName)
+		local Child = FindFirstChildOfClass(Parent, ClassName)
+
+		while not Child do
+			Wait(Parent.ChildAdded)
+			Child = FindFirstChildOfClass(Parent, ClassName)
 		end
-		
-		tableclear(BaseParts)
-		tableclear(Blacklist)
-		tableclear(Tables)
 
-		if CurrentCamera then
-			CameraCFrame = CurrentCamera.CFrame
+		return Child
+	end
+
+	local WaitForChildOfClassAndName = function(Parent, ...)
+		local Child = FindFirstChildOfClassAndName(Parent, ...)
+
+		while not Child do
+			Wait(Parent.ChildAdded)
+			Child = FindFirstChildOfClassAndName(Parent, ...)
 		end
 
-		for Index, Instance in pairs(GetDescendants(Character)) do
-			DescendantAdded(Instance)
-		end
+		return Child
+	end
 
-		tableinsert(RBXScriptConnections, Connect(Character.DescendantAdded, DescendantAdded))
+	local Fling = function(Target, Options)
+		if Target then
+			local Highlight = Options.Highlight
 
-		Humanoid = WaitForChildOfClassAndName(Character, "Humanoid", "Humanoid")
-		local HumanoidRootPart = WaitForChildOfClassAndName(Character, "BasePart", "HumanoidRootPart")
-
-		if Boolean then
-			Camera()
-
-			if HumanoidRootPart then
-				RigHumanoidRootPart.CFrame = HumanoidRootPart.CFrame
-				Boolean = false
+			if IsA(Target, "Humanoid") then
+				Target = Target.Parent
+			end
+			if IsA(Target, "Model") then
+				Target = FindFirstChildOfClassAndName(Target, "BasePart", "HumanoidRootPart") or FindFirstChildWhichIsA(Character, "BasePart")
 			end
 
-			if OptionsRigSetHumanoidDescription and RigHumanoid and Humanoid then
-				pcall(ApplyDescriptionRig)
-			end
-		end
+			if not tablefind(Targets, Target) and IsA(Target, "BasePart") and not Target.Anchored and not IsDescendantOf(Character, Target) and not IsDescendantOf(Rig, Target) then
+				local Model = FindFirstAncestorOfClass(Target, "Model")
 
-		if HumanoidRootPart then
-			for Index, Table in pairs(Targets) do
-				if not HumanoidRootPart then
-					break
+				if Model and FindFirstChildOfClass(Model, "Humanoid") then
+					Target = FindFirstChildOfClassAndName(Model, "BasePart", "HumanoidRootPart") or FindFirstChildWhichIsA(Character, "BasePart") or Target	
+				else
+					Model = Target
 				end
-
-				if Humanoid then
-					ChangeState(Humanoid, Physics)
-				end
-
-				local Target = Table.Target
-
-				local Timeout = Time + OptionsFlingTimeout
-				local LastPosition = Target.Position
-
-				while Target and HumanoidRootPart do
-					if Time > Timeout then
-						break
-					end
-
-					local Position = Target.Position
-					local LinearVelocity = ( Position - LastPosition ) / DeltaTime
-
-					if LinearVelocity.Magnitude > 50 then
-						break
-					end
-
-					LastPosition = Position
-
-					HumanoidRootPart.AssemblyAngularVelocity = OptionsFlingVelocity
-					HumanoidRootPart.AssemblyLinearVelocity = OptionsFlingVelocity
-				
-					HumanoidRootPart.CFrame = Target.CFrame * CFramenew(0, 0, 4 * mathsin(Time * 30)) * CFrameAngles(mathrandom(-360, 360), mathrandom(-360, 360), mathrandom(-360, 360)) + ( LinearVelocity * 0.5) 
-					taskwait()
-				end
-
-				local Highlight = Table.Highlight
 
 				if Highlight then
-					Destroy(Highlight)
+					local HighlightObject = type(Highlight) == "boolean" and Instancenew("Highlight") or Clone(Highlight)
+					HighlightObject.Adornee = Model
+					HighlightObject.Parent = Model
+					Options.HighlightObject = HighlightObject
+					tableinsert(Highlights, HighlightObject)
+				end
+				Targets[Target] = Options
+				if not OptionsDefaultFlingOptions.HatFling and OptionsPermanentDeath and replicatesignal then
+					replicatesignal(ConnectDiedSignalBackend)
+				end
+			end
+		end
+	end
+
+	local OnCharacterAdded = function(NewCharacter)
+		if NewCharacter ~= Rig then
+			tableclear(Aligns)
+			tableclear(Blacklist)
+
+			Character = NewCharacter
+
+			if OptionsSetCameraSubject then
+				taskspawn(SetCameraSubject)
+			end
+
+			if OptionsSetCharacter then
+				taskdefer(SetCharacter)
+			end
+
+			if OptionsParentCharacter then
+				Character.Parent = Rig
+			end
+
+			for Index, Descendant in next, GetDescendants(Character) do
+				taskspawn(DescendantAdded, Descendant)
+			end
+
+			tableinsert(RBXScriptConnections, Connect(Character.DescendantAdded, DescendantAdded))
+
+			Humanoid = WaitForChildOfClass(Character, "Humanoid")
+			local HumanoidRootPart = WaitForChildOfClassAndName(Character, "BasePart", "HumanoidRootPart")
+
+			if IsFirst then
+				if OptionsApplyDescription and Humanoid then
+					pcall(function()
+						local AppliedDescription = GetAppliedDescription(Humanoid)
+						SetAccessories(AppliedDescription, {}, true)
+						ApplyDescription(RigHumanoid, AppliedDescription)
+					end)
 				end
 
-				Targets[Index] = nil
+				if HumanoidRootPart then
+					RigHumanoidRootPart.CFrame = HumanoidRootPart.CFrame
+
+					if OptionsSetCollisionGroup then
+						local CollisionGroup = HumanoidRootPart.CollisionGroup
+
+						for Index, Descendant in next, GetDescendants(Rig) do
+							if IsA(Descendant, "BasePart") then
+								Descendant.CollisionGroup = CollisionGroup
+							end
+						end
+					end
+				end
+
+				IsFirst = false
 			end
 
-			if Humanoid then
-				ChangeState(Humanoid, Running)
-			end
+			local IsAlive = true
 
-			if RigHumanoidRootPart then
+			if HumanoidRootPart then
+				for Target, Options in next, Targets do
+					if IsDescendantOf(Target, Workspace) then
+						local FirstPosition = Target.Position
+						local PredictionFling = Options.PredictionFling
+						local LastPosition = FirstPosition
+						local Timeout = osclock() + 1
+
+						if HumanoidRootPart then
+							while IsDescendantOf(Target, Workspace) and osclock() < Timeout do
+								local DeltaTime = taskwait()
+								local Position = Target.Position
+
+								if ( Position - FirstPosition ).Magnitude > 100 then
+									break
+								end
+
+								local Offset = Vector3zero
+
+								if PredictionFling then
+									Offset = ( Position - LastPosition ) / DeltaTime * 0.13
+								end
+
+								HumanoidRootPart.AssemblyAngularVelocity = FlingVelocity
+								HumanoidRootPart.AssemblyLinearVelocity = FlingVelocity
+
+								HumanoidRootPart.CFrame = Target.CFrame + Offset
+								LastPosition = Position
+							end
+						end
+					end
+
+					local HighlightObject = Options.HighlightObject
+
+					if HighlightObject then
+						Destroy(HighlightObject)
+					end
+
+					Targets[Target] = nil
+				end
+
 				HumanoidRootPart.AssemblyAngularVelocity = Vector3zero
 				HumanoidRootPart.AssemblyLinearVelocity = Vector3zero
 
-				HumanoidRootPart.CFrame = RigHumanoidRootPart.CFrame + Vector3new(mathrandom(- OptionsTeleportXandZoffset, OptionsTeleportXandZoffset), OptionsTeleportYoffset, mathrandom(- OptionsTeleportXandZoffset, OptionsTeleportXandZoffset))
+				if OptionsHatDrop then
+					taskspawn(function()
+						local AnimateScript = FindFirstChildOfClassAndName(Character, "LocalScript", "Animate")
+						if AnimateScript then
+							AnimateScript.Enabled = false
+						end
+
+						for Index, AnimationTrack in next, GetPlayingAnimationTracks(Humanoid) do
+							AnimationTrack:Stop()
+						end
+
+						LoadAnimation(Humanoid, Animation):Play(0)
+
+						pcall(NewIndex, Workspace, "FallenPartsDestroyHeight", nan)
+
+						local RootPartCFrame = RigHumanoidRootPart.CFrame
+						RootPartCFrame = CFramenew(RootPartCFrame.X, HatDropY, RootPartCFrame.Z)
+
+						while IsAlive do
+							HumanoidRootPart.AssemblyAngularVelocity = Vector3zero
+							HumanoidRootPart.AssemblyLinearVelocity = HatDropLinearVelocity
+							HumanoidRootPart.CFrame = RootPartCFrame
+
+							taskwait()
+						end
+					end)
+				elseif OptionsHideCharacter then
+					local RootPartCFrame = RigHumanoidRootPart.CFrame - Vector3new(0, 10, 0)
+
+					taskspawn(function()
+						while IsAlive do
+							HumanoidRootPart.AssemblyAngularVelocity = Vector3zero
+							HumanoidRootPart.AssemblyLinearVelocity = Vector3zero
+							HumanoidRootPart.CFrame = RootPartCFrame
+
+							taskwait()
+						end
+					end)
+				elseif OptionsTeleportRadius then
+					HumanoidRootPart.CFrame = RigHumanoidRootPart.CFrame + Vector3new(mathrandom(- OptionsTeleportRadius, OptionsTeleportRadius), 0, mathrandom(- OptionsTeleportRadius, OptionsTeleportRadius))
+				end
 			end
-		end
-		
-		taskwait(0.26 + Wait(PreSimulation))
 
-		if Character then
-			BreakJoints(Character)
-		end
-	end
-end
+			if OptionsPermanentDeath and replicatesignal then
+				replicatesignal(ConnectDiedSignalBackend)
 
---====================================================
--- Runtime hooks
---====================================================
+				taskwait(Players.RespawnTime + 0.1)
 
-local function PostSimulationConnect()
-	sethiddenproperty(LocalPlayer, "SimulationRadius", 2147483647)
-
-	Time = osclock()
-	DeltaTime = Time - LastTime
-	LastTime = Time
-
-	local Integer = 29 + mathsin(Time)
-	local Vector3 = Vector3new(0, 0, 0.002 * mathsin(Time * 25))
-
-	for Index, Table in pairs(Tables) do
-		local Part0 = Table.Part0
-		local Part1 = Table.Part1
-
-		if IsValidPart(Part0) and IsValidPart(Part1) and not HasJoint(Part0) and Part0.ReceiveAge <= 0.1 then
-			Part0.AssemblyAngularVelocity = Vector3zero
-
-			local Position = Part1.Position
-			local LinearVelocity = ( ( Table.LastPosition - Position ) / DeltaTime ) * Integer
-			Table.LastPosition = Position
-
-			Part0.AssemblyLinearVelocity = Vector3new(LinearVelocity.X, Integer, LinearVelocity.Z)
-
-			Part0.CFrame = Part1.CFrame * ( Table.CFrame or CFrameidentity ) + Vector3
-		end
-	end
-	
-	local Hit = Mouse.Hit
-	local Holding = IsMouseButtonPressed(UserInputService, MouseButton1)
-	
-	for Tool, BasePart in pairs(Tools) do
-		if IsValidPart(BasePart) and BasePart.ReceiveAge <= 0.1 and not HasJoint(BasePart) then
-			BasePart.CanCollide = false
-			BasePart.AssemblyAngularVelocity = OptionsFlingVelocity
-			BasePart.AssemblyLinearVelocity = OptionsFlingVelocity
-			
-			if Holding then
-				BasePart.CFrame = Hit
-			elseif RigHumanoidRootPart then
-				BasePart.CFrame = RigHumanoidRootPart.CFrame * CFramenew(0, OptionsTeleportYoffset, 0) * CFrameAngles(mathrandom(-360, 360), mathrandom(-360, 360), mathrandom(-360, 360))
+				Refitting = false
+				replicatesignal(Kill)
 			else
-				BasePart.CFrame = CFrameidentity
+				taskwait(OptionsBreakJointsDelay)
+			end
+
+			pcall(ModelBreakJoints, Character)
+
+			if Humanoid then
+				ChangeState(Humanoid, Dead)
+				Wait(Humanoid.Died)
+			end
+
+			IsAlive = false
+
+			if OptionsHatDrop then
+				pcall(NewIndex, Workspace, "FallenPartsDestroyHeight", FallenPartsDestroyHeight)
 			end
 		end
 	end
 
-	if RigHumanoid and Humanoid then
-		RigHumanoid.Jump = Humanoid.Jump
-		Move(RigHumanoid, Humanoid.MoveDirection)
-	end
-	
-	-- HỆ THỐNG BẢO VỆ VÀ ẨN THÂN (ANTIVOID, ANTIFLING, HIDE REAL CHARACTER) --
-	if RigHumanoidRootPart then
-		local SafeVoidY = (Workspace.FallenPartsDestroyHeight or -500) + 45
-		
-		if RigHumanoidRootPart.Position.Y < (SafeVoidY - 20) then
-			RigHumanoidRootPart.CFrame = RigHumanoidRootPart.CFrame + Vector3new(0, 150, 0)
-			RigHumanoidRootPart.AssemblyLinearVelocity = Vector3zero
-			RigHumanoidRootPart.AssemblyAngularVelocity = Vector3zero
-		end
-		
-		if Rig then
-			for _, Part in pairs(GetDescendants(Rig)) do
-				if IsA(Part, "BasePart") then
-					if Part.AssemblyLinearVelocity.Magnitude > 250 or Part.AssemblyAngularVelocity.Magnitude > 250 then
-						Part.AssemblyLinearVelocity = Vector3zero
-						Part.AssemblyAngularVelocity = Vector3zero
+	local OnInputBegan = function(InputObject)
+		if InputObject.UserInputType == MouseButton1 then
+			local Target = Mouse.Target
+
+			local HatFling = OptionsDefaultFlingOptions.HatFling
+			local ToolFling = OptionsDefaultFlingOptions.ToolFling
+
+			if HatFling and OptionsHatDrop then
+				local Part = type(HatFling) == "table" and GetHandleFromTable(HatFling)
+
+				if not Part then
+					for Index, Child in GetChildren(Character) do
+						if IsA(Child, "Accoutrement") then
+							local Handle = FindFirstChildOfClassAndName(Child, "BasePart", "Handle")
+
+							if Handle then
+								Part = Handle
+								break
+							end
+						end
 					end
 				end
-			end
-		end
 
-		local RealChar = LocalPlayer.Character
-		if RealChar and RealChar ~= Rig then
-			local RealHRP = FindFirstChildOfClassAndName(RealChar, "BasePart", "HumanoidRootPart")
-			if RealHRP then
-				RealHRP.CFrame = CFramenew(0, SafeVoidY, 0)
-				RealHRP.AssemblyLinearVelocity = Vector3zero
-				RealHRP.AssemblyAngularVelocity = Vector3zero
-			end
-			
-			for _, BPart in pairs(BaseParts) do
-				if IsValidPart(BPart) and BPart.Name ~= "HumanoidRootPart" and BPart.Parent and not IsA(BPart.Parent, "Accessory") then
-					if BPart.AssemblyLinearVelocity.Magnitude > 250 or BPart.AssemblyAngularVelocity.Magnitude > 250 then
-						BPart.AssemblyLinearVelocity = Vector3zero
-						BPart.AssemblyAngularVelocity = Vector3zero
+				if Part then
+					Exceptions[Part] = true
+
+					while IsMouseButtonPressed(UserInputService, MouseButton1) do
+						if Part.ReceiveAge == 0 then
+							Part.AssemblyAngularVelocity = FlingVelocity
+							Part.AssemblyLinearVelocity = FlingVelocity
+							Part.CFrame = Mouse.Hit + AntiSleep
+						end
+
+						taskwait()
 					end
-					
-					if not HasJoint(BPart) then
-						BPart.CFrame = CFramenew(0, SafeVoidY, 0)
-						BPart.AssemblyLinearVelocity = Vector3zero
-						BPart.AssemblyAngularVelocity = Vector3zero
+
+					Exceptions[Part] = false
+				end
+			elseif ToolFling then
+				local Backpack = FindFirstChildOfClass(LocalPlayer, "Backpack")
+				local Tool = nil
+
+				if type(ToolFling) == "string" then
+					Tool = FindFirstChild(Backpack, ToolFling) or FindFirstChild(Character, ToolFling)
+				end
+
+				if not Tool then
+					Tool = FindFirstChildOfClass(Backpack, "Tool") or FindFirstChildOfClass(Character, "Tool")
+				end
+
+				if Tool then
+					local Handle = FindFirstChildOfClassAndName(Tool, "BasePart", "Handle") or FindFirstChildWhichIsA(Tool, "BasePart")
+
+					if Handle then
+						UnequipTools(Humanoid)
+						taskwait()
+						EquipTool(Humanoid, Tool)
+
+						while IsMouseButtonPressed(UserInputService, MouseButton1) do
+							if Handle.ReceiveAge == 0 then
+								Handle.AssemblyAngularVelocity = FlingVelocity
+								Handle.AssemblyLinearVelocity = FlingVelocity
+								Handle.CFrame = Mouse.Hit + AntiSleep
+							end
+
+							taskwait()
+						end
+
+						UnequipTools(Humanoid)
+
+						Handle.AssemblyAngularVelocity = Vector3zero
+						Handle.AssemblyLinearVelocity = Vector3zero
+						Handle.CFrame = RigHumanoidRootPart.CFrame
 					end
-				end
-			end
-		end
-	end
-
-	if not Success then
-		Success = pcall(SetCore, StarterGui, "ResetButtonCallback", BindableEvent)
-	else
-		SetCore(StarterGui, "ResetButtonCallback", BindableEvent)
-	end
-end
-
-local function PreSimulationConnect()
-	for Index, BasePart in pairs(BaseParts) do
-		BasePart.CanCollide = false
-	end
-	
-	if Rig then
-		for _, Part in pairs(GetDescendants(Rig)) do
-			if IsA(Part, "BasePart") then
-				Part.CanCollide = false
-			end
-		end
-	end
-	
-	for _, Player in pairs(GetChildren(Players)) do
-		if Player ~= LocalPlayer and Player.Character then
-			for _, Part in pairs(GetDescendants(Player.Character)) do
-				if IsA(Part, "BasePart") then
-					Part.CanCollide = false
-				end
-			end
-		end
-	end
-end
-
-local function Fling(Target)
-	if typeof(Target) == "Instance" then
-		if IsA(Target, "Humanoid") then
-			Target = Target.Parent
-		end
-		if IsA(Target.Parent, "Accessory") then
-			Target = FindFirstAncestorOfClass(Target, "Model")
-		end
-		if IsA(Target, "Model") then
-			Target = FindFirstChildOfClassAndName(Target, "BasePart", "HumanoidRootPart")
-		end
-		if IsA(Target, "BasePart") then
-			for Index, Table in pairs(Targets) do
-				if Table.Target == Target then
-					return
-				end
-			end
-
-			local Parent = Target.Parent
-			local Highlight = nil
-			
-			if OptionsFlingHighlightTargets then
-				Highlight = Instancenew("Highlight")
-				Highlight.Adornee = Parent
-				Highlight.Parent = Parent
-				tableinsert(Highlights, Highlight)
-			end
-			
-			tableinsert(Targets, {Highlight = Highlight, Target = Target})
-		end
-	end
-end
-
-local function InputBegan(InputObject)
-	local UserInputType = InputObject.UserInputType
-
-	if UserInputType == MouseButton1 or UserInputType == Touch then
-		local Target = Mouse.Target
-
-		if Target and not Target.Anchored then
-			local Model = Target.Parent
-
-			if IsA(Model, "Model") and FindFirstChildOfClass(Model, "Humanoid") then
-				local HumanoidRootPart = FindFirstChildOfClassAndName(Model, "BasePart", "HumanoidRootPart")
-
-				if HumanoidRootPart then
-					Fling(HumanoidRootPart)
 				end
 			else
-				Fling(Target)
+				Fling(Target, OptionsDefaultFlingOptions)
 			end
 		end
 	end
-end
 
-local function gameDescendantAdded(Instance)
-	if (OptionsDisableScreenGUIs and IsA(Instance, "ScreenGui")) or (OptionsDisableScripts and Instance ~= script and (IsA(Instance, "LocalScript") or IsA(Instance, "Script"))) then
-		Enableds[Instance] = Instance.Enabled
-		Instance.Enabled = false
+	local OnPostSimulation = function()
+		Time = osclock()
+		local DeltaTime = Time - LastTime
+		LastTime = Time
 
-		tableinsert(RBXScriptConnections, Connect(GetPropertyChangedSignal(Instance, "Enabled"), function()
-			Enableds[Instance] = Instance.Enabled
-			Instance.Enabled = false
-		end))
+		if not OptionsSetCharacter and IsLockCenter and RigHumanoidRootPart then
+			local Position = RigHumanoidRootPart.Position
+			RigHumanoidRootPart.CFrame = CFramelookAt(Position, Position + CurrentCamera.CFrame.LookVector * Vector3xzAxis)
+		end
+
+		if OptionsSimulationRadius then
+			SetSimulationRadius()
+		end
+
+		-- Micro-jitter netless bypass
+		if OptionsAntiCheat and OptionsAntiCheat.BypassNetlessDetection then
+			AntiSleep = Vector3new(0, 0, 0.002 * mathsin(Time * 25))
+		else
+			AntiSleep = mathsin(Time * 15) * 0.0015 * Vector3one
+		end
+
+		-- Movement hat-drop fix: clamp X, Z velocities and maintain stable Y lift
+		for Index, Table in next, Aligns do
+			local Part0 = Table.Part0
+
+			if not Exceptions[Part0] and Part0 and Part0.Parent then
+				if Part0.ReceiveAge <= 0.1 then
+					if IsDescendantOf(Part0, Workspace) and not GetJoints(Part0)[1] and not IsGrounded(Part0) then
+						local Part1 = Table.Part1
+
+						if Part1 and Part1.Parent then
+							Part0.CanCollide = false
+							pcall(function() Part0.Massless = true end)
+							Part0.AssemblyAngularVelocity = Vector3zero
+
+							local Position = Part1.Position
+							local RawVelocity = (Position - Table.LastPosition) / DeltaTime
+							Table.LastPosition = Position
+
+							-- Clamp horizontal velocity to prevent network ownership loss
+							local VelX = mathclamp(RawVelocity.X, -80, 80)
+							local VelZ = mathclamp(RawVelocity.Z, -80, 80)
+
+							-- Maintain stable Y velocity between 25.1 and 28 for netless
+							local NetlessY = 25.1 + (mathsin(Time * 10) * 0.5)
+
+							Part0.AssemblyLinearVelocity = Vector3new(VelX, NetlessY, VelZ)
+							Part0.CFrame = Part1.CFrame * Table.Offset + AntiSleep
+						end
+					end
+				else
+					local Frames = Table.Frames or - 1
+					Frames = Frames + 1
+					Table.Frames = Frames
+
+					if Frames > 15 and OptionsPermanentDeath and OptionsRefit and replicatesignal then
+						Refitting = false
+						replicatesignal(ConnectDiedSignalBackend)
+					end
+				end
+			end
+		end
+
+		-- Anti-cheat protection: cap rig velocities (exclude hat handles to prevent velocity resets)
+		if OptionsAntiCheat and OptionsAntiCheat.Enabled then
+			local MaxVel = OptionsAntiCheat.MaxVelocity or 250
+			
+			if OptionsAntiCheat.CapVelocity and Rig then
+				for _, Part in next, GetDescendants(Rig) do
+					if IsA(Part, "BasePart") and Part.Name ~= "Handle" then
+						if Part.AssemblyLinearVelocity.Magnitude > MaxVel or Part.AssemblyAngularVelocity.Magnitude > MaxVel then
+							Part.AssemblyLinearVelocity = Vector3zero
+							Part.AssemblyAngularVelocity = Vector3zero
+						end
+					end
+				end
+			end
+		end
+
+		-- Anti-void: teleport directly to the respawn point when falling into the void
+		if RigHumanoidRootPart and OptionsAntiVoid and OptionsAntiVoid.Enabled then
+			local CurrentY = RigHumanoidRootPart.Position.Y
+			local VoidHeight = Workspace.FallenPartsDestroyHeight or -500
+			local Threshold = OptionsAntiVoid.Threshold or 50
+
+			if CurrentY <= (VoidHeight + Threshold) then
+				local RespawnCFrame = GetRespawnPointCFrame()
+
+				RigHumanoidRootPart.CFrame = RespawnCFrame
+				RigHumanoidRootPart.AssemblyLinearVelocity = Vector3zero
+				RigHumanoidRootPart.AssemblyAngularVelocity = Vector3zero
+
+				if Character then
+					local RealRoot = FindFirstChildOfClassAndName(Character, "BasePart", "HumanoidRootPart")
+					if RealRoot then
+						RealRoot.CFrame = RespawnCFrame
+						RealRoot.AssemblyLinearVelocity = Vector3zero
+						RealRoot.AssemblyAngularVelocity = Vector3zero
+					end
+				end
+			end
+		end
+
+		if not OptionsSetCharacter and Humanoid and RigHumanoid then
+			Move(RigHumanoid, Humanoid.MoveDirection)
+			RigHumanoid.Jump = Humanoid.Jump
+		end
+
+		if IsRegistered then
+			pcall(SetCore, StarterGui, "ResetButtonCallback", BindableEvent)
+		else
+			IsRegistered = pcall(SetCore, StarterGui, "ResetButtonCallback", BindableEvent)
+		end
 	end
-end
 
-local function Stop()
-	for Index, RBXScriptConnection in pairs(RBXScriptConnections) do
-		Disconnect(RBXScriptConnection)
-	end
-	for Index, Highlight in pairs(Highlights) do
-		Destroy(Highlight)
-	end
-	for Instance, Boolean in pairs(Enableds) do
-		Instance.Enabled = Boolean
-	end
+	local OnPreRender = function()
+		if RigHumanoidRootPart then
+			local Position = RigHumanoidRootPart.Position
+			RigHumanoidRootPart.CFrame = CFramelookAt(Position, Position + CurrentCamera.CFrame.LookVector * Vector3xzAxis)
 
-	tableclear(Attachments)
-	tableclear(BaseParts)
-	tableclear(Enableds)
-	tableclear(Highlights)
-	tableclear(RBXScriptConnections)
-	tableclear(Tables)
-	tableclear(Targets)
+			for Index, Table in next, Aligns do
+				local Part0 = Table.Part0
 
-	if Rig then
-		Destroy(Rig)
+				if Part0 and Part0.Parent and Part0.ReceiveAge <= 0.1 and IsDescendantOf(Part0, Workspace) and not GetJoints(Part0)[1] and not IsGrounded(Part0) then
+					if Table.Part1 and Table.Part1.Parent then
+						Part0.CFrame = Table.Part1.CFrame * Table.Offset
+					end
+				end
+			end
+		end
 	end
 
-	Destroy(BindableEvent)
-	SetCore(StarterGui, "ResetButtonCallback", true)
-end
+	local OnMouseBehaviorChanged = function()
+		IsLockCenter = UserInputService.MouseBehavior == LockCenter
 
---====================================================
--- Main controller
---====================================================
+		if IsLockCenter then
+			PreRenderConnection = Connect(PreRender, OnPreRender)
+			tableinsert(RBXScriptConnections, PreRenderConnection)
+		elseif PreRenderConnection then
+			Disconnect(PreRenderConnection)
+			tableremove(RBXScriptConnections, tablefind(RBXScriptConnections, PreRenderConnection))
+		end
+	end
 
-local Emperean = {
-	Stop = Stop,
+	local OnPreSimulation = function()
+		if OptionsDisableCharacterCollisions and Character then
+			for Index, Descendant in next, GetDescendants(Character) do
+				if IsA(Descendant, "BasePart") then
+					Descendant.CanCollide = false
+				end
+			end
+		end
+		if OptionsDisableRigCollisions and Rig then
+			for Index, Descendant in next, GetChildren(Rig) do
+				if IsA(Descendant, "BasePart") then
+					Descendant.CanCollide = false
+				end
+			end
+		end
+	end
+
 	Start = function(Options)
-		Options = Options or { }
-		OptionsAccessories = Options.Accessories or {}
-		local OptionsRig = Options.Rig
-		OptionsRigTransparency = OptionsRig.Transparency
-		OptionsRigR15 = OptionsRig.R15
-		OptionsRigSetHumanoidDescription = OptionsRig.SetHumanoidDescription
-		OptionsRigSetCharacter = OptionsRig.SetCharacter
-		local OptionsTeleport = Options.Teleport or {}
-		local XandZoffset = OptionsTeleport.XandZoffset
-		OptionsTeleportXandZoffset = XandZoffset and mathabs(XandZoffset) or 6
-		OptionsTeleportYoffset = OptionsTeleport.Yoffset or 0
-		local OptionsDisable = Options.Disable
-		OptionsDisableScripts = OptionsDisable.Scripts
-		OptionsDisableScreenGUIs = OptionsDisable.GUIs
-		local OptionsFling = Options.Fling or {}
-		OptionsFlingEnabled = OptionsFling.Enabled
-		OptionsFlingToolFling = OptionsFling.ToolFling
-		OptionsFlingTimeout = OptionsFling.Timeout or 1.5
-		OptionsFlingVelocity = OptionsFling.Velocity or Vector3new(0, 4096, 0)
-		OptionsFlingHighlightTargets = OptionsFling.HighlightTargets
+		if not IsRunning then
+			IsFirst = true
+			IsRunning = true
 
-		if OptionsDisableScripts or OptionsDisableScreenGUIs then
-			for Index, Instance in pairs(GetDescendants(game)) do
-				gameDescendantAdded(Instance)
+			Options = Options or {}
+			OptionsAccessories = Options.Accessories or {}
+			OptionsApplyDescription = Options.ApplyDescription
+			OptionsBreakJointsDelay = Options.BreakJointsDelay or 0
+			OptionsClickFling = Options.ClickFling
+			OptionsDisableCharacterCollisions = Options.DisableCharacterCollisions
+			OptionsDisableHealthBar = Options.DisableHealthBar
+			OptionsDisableRigCollisions = Options.DisableRigCollisions
+			OptionsDefaultFlingOptions = Options.DefaultFlingOptions or {}
+			OptionsHatDrop = Options.HatDrop
+			OptionsHideCharacter = Options.HideCharacter
+			OptionsParentCharacter = Options.ParentCharacter
+			OptionsPermanentDeath = Options.PermanentDeath
+			OptionsRefit = Options.Refit
+			local OptionsRigSize = Options.RigSize
+			OptionsRigTransparency = Options.RigTransparency or 1
+			OptionsSetCameraSubject = Options.SetCameraSubject
+			OptionsSetCameraType = Options.SetCameraType
+			OptionsSetCharacter = Options.SetCharacter
+			OptionsSetCollisionGroup = Options.SetCollisionGroup
+			OptionsSimulationRadius = Options.SimulationRadius
+			OptionsTeleportRadius = Options.TeleportRadius
+
+			-- Load AJU R15, anti-cheat, and anti-void respawn settings
+			OptionsAJUR15 = Options.AJUR15 ~= nil and Options.AJUR15 or true
+			OptionsAntiCheat = Options.AntiCheat or {
+				Enabled = true,
+				CapVelocity = true,
+				MaxVelocity = 250,
+				DisableACScripts = false,
+				BypassNetlessDetection = true
+			}
+			OptionsAntiVoid = Options.AntiVoid or {
+				Enabled = true,
+				Threshold = 50,
+				RespawnPointCFrame = nil,
+				FallbackCFrame = CFrame.new(0, 50, 0)
+			}
+
+			if OptionsDisableHealthBar then
+				IsHealthEnabled = GetCoreGuiEnabled(StarterGui, Health)
+				SetCoreGuiEnabled(StarterGui, Health, false)
 			end
 
-			tableinsert(RBXScriptConnections, Connect(game.DescendantAdded, gameDescendantAdded))
+			BindableEvent = Instancenew("BindableEvent")
+			tableinsert(RBXScriptConnections, Connect(BindableEvent.Event, Stop))
+
+			Rig = Options.R15 and Clone(R15HumanoidModel) or Clone(HumanoidModel)
+			Rig.Name = "non"
+			RigHumanoid = Rig.Humanoid
+			RigHumanoidRootPart = Rig.HumanoidRootPart
+			Rig.Parent = Workspace
+
+			for Index, Descendant in next, GetDescendants(Rig) do
+				if IsA(Descendant, "Attachment") then
+					Attachments[Descendant.Name] = Descendant
+				elseif IsA(Descendant, "BasePart") or IsA(Descendant, "Decal") then
+					Descendant.Transparency = OptionsRigTransparency
+				end
+			end
+
+			if OptionsRigSize then
+				pcall(ScaleTo, Rig, OptionsRigSize)
+
+				RigHumanoid.JumpPower = 50
+				RigHumanoid.WalkSpeed = 16
+			end
+
+			OnCurrentCameraChanged()
+			tableinsert(RBXScriptConnections, Connect(CurrentCameraChanged, OnCurrentCameraChanged))
+
+			if OptionsClickFling then
+				tableinsert(RBXScriptConnections, Connect(InputBegan, OnInputBegan))
+			end
+
+			local CurrChar = LocalPlayer.Character
+
+			if CurrChar then
+				OnCharacterAdded(CurrChar)
+			end
+
+			tableinsert(RBXScriptConnections, Connect(CharacterAdded, OnCharacterAdded))
+
+			LastTime = osclock()
+			tableinsert(RBXScriptConnections, Connect(PostSimulation, OnPostSimulation))
+
+			if not OptionsSetCharacter then
+				OnMouseBehaviorChanged()
+				tableinsert(RBXScriptConnections, Connect(MouseBehaviorChanged, OnMouseBehaviorChanged))
+			end
+
+			if OptionsDisableCharacterCollisions or OptionsDisableRigCollisions then
+				OnPreSimulation()
+				tableinsert(RBXScriptConnections, Connect(PreSimulation, OnPreSimulation))
+			end
+
+			return {
+				BindableEvent = BindableEvent,
+				Fling = Fling,
+				Rig = Rig
+			}
 		end
+	end
 
-		Boolean = true
-		LastTime = osclock()
+	Stop = function()
+		if IsRunning then
+			IsFirst = false
+			IsRunning = false
 
-		Rig = OptionsRigR15 and CreateHumanoidModelFromUserId(Players, 5532894300) or CreateHumanoidModelFromUserId(Players, 5532891747)
-		Rig.Name = "non"
-		RigHumanoid = Rig.Humanoid
-		RigHumanoidRootPart = Rig.HumanoidRootPart
-		Rig.Parent = Workspace
+			for Index, Highlight in Highlights do
+				Destroy(Highlight)
+			end
 
-		for Index, Instance in pairs(GetDescendants(Rig)) do
-			if IsA(Instance, "Attachment") then
-				Attachments[Instance.Name] = Instance
+			tableclear(Highlights)
+
+			for Index, RBXScriptConnection in next, RBXScriptConnections do
+				Disconnect(RBXScriptConnection)
+			end
+
+			tableclear(RBXScriptConnections)
+
+			Destroy(BindableEvent)
+
+			if Character and Character.Parent == Rig then
+				Character.Parent = Workspace
+			end
+
+			if Humanoid then
+				ChangeState(Humanoid, Dead)
+			end
+
+			if Rig then
+				Destroy(Rig)
+			end
+
+			if OptionsPermanentDeath and replicatesignal then
+				replicatesignal(ConnectDiedSignalBackend)
+			end
+
+			if OptionsDisableHealthBar and not GetCoreGuiEnabled(StarterGui, Health) then
+				SetCoreGuiEnabled(StarterGui, Health, IsHealthEnabled)
+			end
+
+			if IsRegistered then
+				pcall(SetCore, StarterGui, "ResetButtonCallback", true)
 			else
-				Invisible(Instance)
+				IsRegistered = pcall(SetCore, StarterGui, "ResetButtonCallback", true)
 			end
 		end
-
-		BindableEvent = Instancenew("BindableEvent")
-		Connect(BindableEvent.Event, Stop)
-
-		tableinsert(RBXScriptConnections, Connect(GetPropertyChangedSignal(Workspace, "CurrentCamera"), Camera))
-
-		CharacterAdded()
-		tableinsert(RBXScriptConnections, Connect(LocalPlayer.CharacterAdded, CharacterAdded))
-
-		if OptionsFlingEnabled then
-			tableinsert(RBXScriptConnections, Connect(UserInputService.InputBegan, InputBegan))
-		end
-
-		tableinsert(RBXScriptConnections, Connect(PreSimulation, PreSimulationConnect))
-		tableinsert(RBXScriptConnections, Connect(PostSimulation, PostSimulationConnect))
-
-		return { 
-			Rig = Rig,
-			Options = Options,
-			Fling = Fling,
-		},
-		taskwait()
-	end,
-}
-
-Emperean.Start({
-	Accessories = {
-        -- Free Rig
-	{ Blacklist = true, Name = "Torso", AlternativeName = "UpperTorso", MeshId = "4819720316", TextureId = "4819722776", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(0, 0, -0.25), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Right Arm", AlternativeName = "RightLowerArm", MeshId = "3030546036", TextureId = "3360974849", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(-1.57, 0, -1.57), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Left Arm", AlternativeName = "LeftLowerArm", MeshId = "3030546036", TextureId = "3360978739", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(-1.57, 0, 1.57), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Right Leg", AlternativeName = "RightLowerLeg", MeshId = "3030546036", TextureId = "3033898741", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(-1.57, 0, -1.57), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Left Leg", AlternativeName = "LeftLowerLeg", MeshId = "3030546036", TextureId = "3409604993", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(-1.57, 0, 1.57), AlternativeCFrame = CFrameidentity },
-	
-      -- Cheap Paid Rig
-	{ Blacklist = true, Name = "Right Arm", AlternativeName = "RightLowerArm", MeshId = "12344206657", TextureId = "12344206675", AllowAlternativeCFrame = false, CoordinateFrame = CFramenew(-0.095, 0, 0) * CFrameAngles(-2, 0, 0), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Left Arm", AlternativeName = "LeftLowerArm", MeshId = "12344207333", TextureId = "12344207341", AllowAlternativeCFrame = false, CoordinateFrame = CFramenew(0.095, 0, 0) * CFrameAngles(-2, 0, 0), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Right Leg", AlternativeName = "RightLowerLeg", MeshId = "11263221350", TextureId = "11263219250", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(1.57, - 1.57, 0), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Left Leg", AlternativeName = "LeftLowerLeg", MeshId = "11159370334", TextureId = "11159284657", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(1.57, 1.57, 0), AlternativeCFrame = CFrameidentity },
- 
-      -- Accurate Paid Rig
- 	{ Blacklist = true, Name = "Torso", AlternativeName = "UpperTorso", MeshId = "14241018198", TextureId = "14251599953", AllowAlternativeCFrame = false, CoordinateFrame = CFrameidentity, AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Right Arm", AlternativeName = "RightLowerArm", MeshId = "14255522247", TextureId = "14255543546", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(0, 1.57, 1.57), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Left Arm", AlternativeName = "LeftLowerArm", MeshId = "14255522247", TextureId = "14255543546", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(0, 1.57, 1.57), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Right Leg", AlternativeName = "RightLowerLeg", MeshId = "17374767929", TextureId = "17374768001", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(0, 1.57, 1.57), AlternativeCFrame = CFrameidentity },
-	{ Blacklist = true, Name = "Left Leg", AlternativeName = "LeftLowerLeg", MeshId = "17374767929", TextureId = "17374768001", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(0, 1.57, 1.57), AlternativeCFrame = CFrameidentity },
-
-   -- White legs below
-   	{ Blacklist = true, Name = "Left Leg", AlternativeName = "LeftLowerArm", MeshId = "14768684979", TextureId = "14768683674", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(0, 1.57, 1.57), AlternativeCFrame = CFrameidentity },
- 	{ Blacklist = true, Name = "Right Leg", AlternativeName = "LeftLowerArm", MeshId = "14768684979", TextureId = "14768683674", AllowAlternativeCFrame = false, CoordinateFrame = CFrameAngles(0, 1.57, 1.57), AlternativeCFrame = CFrameidentity },
-	},
-	Rig = {
-		Transparency = 1,
-		R15 = false,
-		SetHumanoidDescription = true,
-		SetCharacter = false
-	},
-	Teleport = {
-		XandZoffset = 145,
-		Yoffset = 0
-	},
-	Disable = {
-		Scripts = true,
-		ScreenGUIs = false
-	},
-	Fling = {
-		Enabled = false,
-		ToolFling = false,
-		Timeout = 0.75,
-		Velocity = Vector3new(15250, 16250, 15250),
-		HighlightTargets = true
-	}
-})
+	end
 end
 
-Reanimate()
+Empyrean = Start({
+	-- Enable AJU R15 (Avatar Joint Upgrade)
+	AJUR15 = true,
+
+	-- Anti-void configuration (teleport to respawn point only)
+	AntiVoid = {
+		Enabled = true,                        -- Enable or disable anti-void
+		Threshold = 50,                        -- Height buffer above FallenPartsDestroyHeight
+		RespawnPointCFrame = nil,              -- Optional fixed respawn CFrame; auto-finds SpawnLocation if nil
+		FallbackCFrame = CFrame.new(0, 50, 0)  -- Fallback respawn CFrame if no SpawnLocation exists
+	},
+
+	-- Anti-cheat and netless physics settings
+	AntiCheat = {
+		Enabled = true,                     -- Enable anti-cheat bypass filters
+		CapVelocity = true,                 -- Clamp rig velocities to avoid speed/fling detection
+		MaxVelocity = 250,                  -- Maximum allowed velocity threshold
+		DisableACScripts = false,           -- Set true to auto-disable suspicious local scripts
+		BypassNetlessDetection = true       -- Smooth micro-jitter netless bypass
+	},
+
+	Accessories = {
+		-- SB Rig
+		{ MeshId = "125443585075666", Name = "Torso", Offset = CFrame.Angles(0, 3.15, 0), TextureId = "121023324229475" },
+		{ MeshId = "121342985816617", Name = "Left Arm", Offset = CFrame.Angles(0, 0, 1.57), TextureId = "129264637819824" },
+		{ MeshId = "121342985816617", Name = "Right Arm", Offset = CFrame.Angles(0, 3.15, 1.57), TextureId = "129264637819824" },
+		{ MeshId = "83395427313429", Names = { "Left Leg", "Right Leg" }, Offset = CFrame.Angles(0, 0, 1.57), TextureId = "97148121718581" },
+
+		-- Free Rig
+		{ MeshId = "4819720316", Name = "Torso", AlternativeName = "UpperTorso", Offset = CFrame.Angles(math.rad(180), 0, math.rad(-15)), TextureId = "4819722776" },
+		{ MeshId = "3030546036", Name = "Left Arm", AlternativeName = "LeftLowerArm", Offset = CFrame.Angles(-1.57, 0, 1.57), TextureId = "3860099469" },
+		{ MeshId = "3030546036", Name = "Right Arm", AlternativeName = "RightLowerArm", Offset = CFrame.Angles(-1.57, 0, -1.57), TextureId = "3360978739" },
+		{ MeshId = "3030546036", Name = "Left Leg", AlternativeName = "LeftLowerLeg", Offset = CFrame.Angles(math.rad(-90), 0, math.rad(-90)), TextureId = "3033898741" },
+		{ MeshId = "3030546036", Name = "Right Leg", AlternativeName = "RightLowerLeg", Offset = CFrame.Angles(math.rad(-90), 0, math.rad(90)), TextureId = "3409604993" },
+
+		-- Prosthetics
+		{ MeshId = "117554824897780", Name = "Right Leg", Offset = CFrame.Angles(0, -1.57, 0), TextureId = "99077561039115" },
+		{ MeshId = "123388937940630", Name = "Left Leg", Offset = CFrame.Angles(0, 1.57, 0), TextureId = "99077561039115" },
+		{ MeshId = "117554824897780", Name = "Right Leg", Offset = CFrame.Angles(0, -1.57, 0), TextureId = "84429400539007" },
+		{ MeshId = "123388937940630", Name = "Left Leg", Offset = CFrame.Angles(0, 1.57, 0), TextureId = "84429400539007" },
+
+		-- Classic Cheap Rig
+		{ MeshId = "12344206657", Name = "Left Arm", Offset = CFrame.new(0.05, 0.05, -0.075) * CFrame.Angles(-2, 0, 0), TextureId = "12344206675" },
+		{ MeshId = "12344207333", Name = "Right Arm", Offset = CFrame.new(-0.05, 0.05, -0.075) * CFrame.Angles(-1.95, 0, 0), TextureId = "12344207341" },
+		{ MeshId = "11159370334", Name = "Left Leg", Offset = CFrame.Angles(1.57, 1.57, 0), TextureId = "11159284657" },
+		{ MeshId = "11263221350", Name = "Right Leg", Offset = CFrame.Angles(1.57, -1.57, 0), TextureId = "11263219250" },
+
+		-- Grey Mesh Rig 
+		{ MeshId = "127552124837034", Names = {"Torso"}, Offset = CFrame.Angles(0, 0, 0), TextureId = "131014325980101" },
+		{ MeshId = "117287001096396", Names = { "Left Arm", "Right Arm"}, Offset = CFrame.Angles(0, 0, 0), TextureId = "120169691545791" },
+		{ MeshId = "121304376791439", Names = { "Left Leg", "Right Leg" }, Offset = CFrame.Angles(0, 0, 0), TextureId = "131014325980101" },
+
+		-- Classical Products Rig
+		{ MeshId = "14241018198", Names = {"Torso"}, Offset = CFrame.Angles(0, 0, 1.57), TextureId = "14251599953" },
+		{ MeshId = "17374767929", Names = { "Left Arm", "Right Arm"}, Offset = CFrame.Angles(0, 0, 1.57), TextureId = "17374768001" },
+		{ MeshId = "17387586286", Names = { "Left Leg", "Right Leg" }, Offset = CFrame.Angles(0, 0, 1.57), TextureId = "17387586304" },
+		{ MeshId = "14255522247", Names = { "Left Arm", "Right Arm"}, Offset = CFrame.Angles(0, 0, 1.57), TextureId = "14255543546" },
+
+		-- Noob Rig
+		{ MeshId = "18640899369", Name = "Torso", Offset = CFrame.Angles(0, 0, 0), TextureId = "18640899481" },
+		{ MeshId = "18640914129", Names = { "Left Arm", "Right Arm"}, Offset = CFrame.Angles(0, 0, 0), TextureId = "18640914168" },
+		{ MeshId = "18640901641", Names = { "Left Leg", "Right Leg"}, Offset = CFrame.Angles(0, 0, 0), TextureId = "18640901676" },
+
+		-- Custom Rig Request
+		{ MeshId = "14768666349", Name = "Torso", Offset = CFrame.Angles(0, 0, 0), TextureId = "14768664565" },
+		{ MeshId = "14768684979", Names = { "Left Arm", "Right Arm"}, Offset = CFrame.Angles(0, 0, 1.57), TextureId = "14768683674" },
+	},
+	ApplyDescription = true,
+	BreakJointsDelay = 0.251,
+	ClickFling = false,
+	DefaultFlingOptions = {
+		HatFling = false,
+		Highlight = true,
+		PredictionFling = true,
+		ToolFling = false,
+	},
+	DisableCharacterCollisions = true,
+	DisableHealthBar = true,
+	DisableRigCollisions = true,
+	HatDrop = false,
+	HideCharacter = true,
+	ParentCharacter = true,
+	PermanentDeath = false,
+	Refit = true,
+	RigSize = 1,
+	RigTransparency = 1,
+	R15 = false,
+	SetCameraSubject = true,
+	SetCameraType = true,
+	SetCharacter = false,
+	SetCollisionGroup = true,
+	SimulationRadius = math.huge,
+	TeleportRadius = 45,
+})
 
 local script = game:GetObjects("rbxassetid://11390460692")[1]
 task.wait(0.5)
@@ -842,9 +1208,9 @@ Player = game:GetService("Players").LocalPlayer
 PlayerGui = Player.PlayerGui
 Cam = workspace.CurrentCamera
 Backpack = Player.Backpack
-local Character = workspace:WaitForChild("non")
+local Character = workspace.non
 local CHARACTER = Character
-local Humanoid = Character:WaitForChild("Humanoid")
+local Humanoid = Character.Humanoid
 local HUM = Humanoid
 Mouse = Player:GetMouse()
 RootPart = Character["HumanoidRootPart"]
