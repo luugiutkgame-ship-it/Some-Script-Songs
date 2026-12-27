@@ -1182,11 +1182,6 @@ module.RAroblox(game:GetService("Players").LocalPlayer.Name)
 
 GlobalFunctions = {}
 
-local Player = game:GetService("Players").LocalPlayer
-local USERNAME = Player.Name
-local repStorage= game:GetService("ReplicatedStorage")
-local pp = false
-
 script.Parent = game:GetService("ServerScriptService")
 
 local MainFolder = Instance.new("Folder")
